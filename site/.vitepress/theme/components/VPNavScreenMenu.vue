@@ -21,13 +21,34 @@ function splitGroupItems(item: any) {
     ...item.items,
   ]
 }
+
+// mega 配置在手机端拍平成手风琴分组:一列(一个学习分区)是一个 section,
+// 底部总览链接单独成组。手机屏没有四列并排的空间,分组逐条展开更好点。
+function megaToScreenItems(item: any) {
+  const groups = item.columns.map((col: any) => ({
+    text: col.title,
+    items: col.links,
+  }))
+  if (item.footer) {
+    groups.push({
+      text: '全部',
+      items: [{ text: item.footer.text, link: item.footer.link }],
+    })
+  }
+  return groups
+}
 </script>
 
 <template>
   <nav v-if="theme.nav" class="VPNavScreenMenu">
     <template v-for="(item, index) in theme.nav" :key="index">
       <VPNavScreenMenuGroup
-        v-if="(item as any).link && (item as any).items"
+        v-if="(item as any).columns"
+        :text="(item as any).text"
+        :items="megaToScreenItems(item)"
+      />
+      <VPNavScreenMenuGroup
+        v-else-if="(item as any).link && (item as any).items"
         :text="(item as any).text"
         :items="splitGroupItems(item)"
       />

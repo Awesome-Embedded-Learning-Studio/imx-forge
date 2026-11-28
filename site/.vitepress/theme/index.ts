@@ -5,9 +5,8 @@ import ImxHero from './components/ImxHero.vue'
 import ScreenshotCarousel from './components/ScreenshotCarousel.vue'
 import HomeRoadmap from './components/HomeRoadmap.vue'
 import HomeCommunity from './components/HomeCommunity.vue'
-import HomeTipBanner from './components/HomeTipBanner.vue'
-import HomeFeatureGrid from './components/HomeFeatureGrid.vue'
-import ProofStrip from './components/ProofStrip.vue'
+import HomeStartPaths from './components/HomeStartPaths.vue'
+import HomeSections from './components/HomeSections.vue'
 import NavSpinner from './components/NavSpinner.vue'
 import MermaidLightbox from './components/MermaidLightbox.vue'
 import ChapterNav from './components/ChapterNav.vue'
@@ -50,32 +49,37 @@ const Layout = defineComponent({
 
     const slots: Record<string, () => VNodeChild> = {}
 
-    // ── 首页 hero 之前:自定义 ImxHero(组件内关掉默认 VPHero)──
+    // ── 首页首屏:自定义 ImxHero(组件内关掉默认 VPHero)──
     slots['home-hero-before'] = () => h(ImxHero)
 
-    // ── 首页 features 之前:截图轮播「先睹为快」+ 新手引导横幅 + 自绘卡网格 ──
-    // 卡网格自绘版读 frontmatter.features(与被 CSS 隐藏的默认网格同源,SEO 无损),
-    // features 为空时组件内 v-if 不渲染。
+    // ── hero 之后:技术交流大卡(二维码) ──
+    // 证明条与新手横幅按 2026-11-28 的截图反馈去掉,这一格还给技术交流大卡。
+    slots['home-hero-after'] = () => (
+      projectConfig.community
+        ? [h(HomeCommunity, { community: projectConfig.community })]
+        : []
+    )
+
+    // ── features 槽之前:截图轮播 → 三条起步路径 → 七个学习分区 ──
+    // 原来这里是一张 9 卡同重网格(HomeFeatureGrid),换成「先分三条路,再列全站分区」:
+    // 卡少了,主次出来了。frontmatter.features 仍保留给被 CSS 隐藏的默认网格,SEO 无损。
     const hasShots = !!(projectConfig.homeScreenshots && projectConfig.homeScreenshots.length)
-    const hasBanner = !!projectConfig.homeBanner
     slots['home-features-before'] = () => [
       hasShots ? h(ScreenshotCarousel, { shots: projectConfig.homeScreenshots! }) : null,
-      hasBanner ? h(HomeTipBanner, { config: projectConfig }) : null,
-      h(HomeFeatureGrid),
+      projectConfig.homeStartPaths?.length
+        ? h(HomeStartPaths, { paths: projectConfig.homeStartPaths })
+        : null,
+      projectConfig.homeSections?.length
+        ? h(HomeSections, { sections: projectConfig.homeSections })
+        : null,
     ]
 
-    // ── 首页 hero 之后:证明条(紧贴 hero 下沿)+ 技术交流卡 ──
-    slots['home-hero-after'] = () => [
-      h(ProofStrip),
-      ...(projectConfig.community
-        ? [h(HomeCommunity, { community: projectConfig.community! })]
-        : []),
-    ]
-
-    // ── 首页 features 之后:学习路线图(有数据才挂)──
-    if (projectConfig.homeRoadmap && projectConfig.homeRoadmap.stages.length) {
-      slots['home-features-after'] = () => h(HomeRoadmap, { roadmap: projectConfig.homeRoadmap! })
-    }
+    // ── features 槽之后:学习路线图(默认收起) ──
+    slots['home-features-after'] = () => (
+      projectConfig.homeRoadmap && projectConfig.homeRoadmap.stages.length
+        ? [h(HomeRoadmap, { roadmap: projectConfig.homeRoadmap })]
+        : []
+    )
 
     // ── layout-top:SPA 跳转两级反馈(常驻,与 readingUX 开关正交)
     //    + Mermaid 全屏放大镜(mermaid 开关;Teleport 模态,未打开时零渲染)

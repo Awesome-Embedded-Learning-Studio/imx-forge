@@ -6,14 +6,13 @@
  * 文案,imx-forge 是纯中文单语言站,简化为组件内一份常量数组,不再读 useData。
  */
 // ── 改文案只改这里;每条行尾注明事实口径,变动时顺手核对来源 ──
-//   篇数口径:document/ 全卷 .md 共 383 篇(其中 tutorial/ 教程卷 293 篇),
-//   故写「380+ 篇中文文档」;若只想宣传教程卷,改成「290+ 篇中文教程」。
+//   篇数口径:document/ 全卷 .md 共 395 篇(其中 tutorial/ 教程卷 307 篇)。
+//   内核版本口径:third_party/linux_mainline 的 Makefile 为 7.2.9,README 与这里
+//   必须同步,旧文案写 7.1 已过时。
 const items = [
-  '真板 i.MX6ULL 实测', // README:mainline v7.1 真板实测启动
-  '主线内核 Linux 7.1', // 2026-09 起单轨 mainline(linux-imx 轨已退役)
-  'CI 全绿', // ci-build.yml 徽章:U-Boot/内核/rootfs 每次提交自动验证
-  '380+ 篇中文文档', // document/ 全卷 .md 计数(383)
-  'Buildroot 全链', // buildroot 接管 rootfs:br2-external + 自定义包 + Qt6 集成
+  '真板 i.MX6ULL 实测', // README:mainline 真板实测启动
+  '主线内核 Linux 7.2.9', // third_party/linux_mainline/Makefile: 7.2.9
+  '395 篇中文文档', // document/ 全卷 .md 计数(395)
   'MIT 开源', // LICENSE(U-Boot 衍生补丁保留原始 GPL-2.0)
 ]
 </script>
@@ -36,7 +35,7 @@ const items = [
 <style scoped>
 .proof-strip {
   max-width: 1152px;
-  margin: 8px auto 40px;
+  margin: 8px auto 16px;
   padding: 0 24px;
   animation: proof-fade-up 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s both;
 }

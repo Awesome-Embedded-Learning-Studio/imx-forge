@@ -2,7 +2,7 @@
 > **2026-09 起，内核全面切到上游主线：NXP linux-imx 内核轨正式退役。**
 > 笔者在这里！！！需要提示的是 imx-forge正在进行深度的教程二次优化，还请谨慎参考，预计大致到国庆后完成大部分文档的维护
 >
-> 仓库不再构建、不再维护 linux-imx 内核，所有脚本与教程统一收敛到主线内核（mainline Linux，当前 `v7.1`，真板实测启动）。文档里涉及 imx 内核的地方只留参考引用（NXP 官方仓库链接与 git 历史）；照着旧教程操作时，内核路径一律以 `third_party/linux_mainline` + `out/linux` 为准。U-Boot 同样已收敛到上游主线（`third_party/uboot-mainline`，pin v2026.10）。
+> 仓库不再构建、不再维护 linux-imx 内核，所有脚本与教程统一收敛到主线内核（mainline Linux，当前 `v7.2.9`，真板实测启动）。文档里涉及 imx 内核的地方只留参考引用（NXP 官方仓库链接与 git 历史）；照着旧教程操作时，内核路径一律以 `third_party/linux_mainline` + `out/linux` 为准。U-Boot 同样已收敛到上游主线（`third_party/uboot-mainline`，pin v2026.10）。
 
 <div align="center">
 
@@ -49,7 +49,7 @@
 ## ✨ 为什么选择 IMX-Forge？
 
 - 🐳 **开箱即用的开发环境** — 预装 ARM GNU Toolchain 15.2.rel1 的 Docker 镜像，5 分钟就绪，无需配置工具链 PATH；WSL2 深度友好（Mirrored 网络 + USB 直通）。
-- 🔧 **主线内核单轨** — 直接基于 Mainline `7.1` 构建（linux-imx vendor 轨已移除），真板实测启动。
+- 🔧 **主线内核单轨** — 直接基于 Mainline `7.2.9` 构建（linux-imx vendor 轨已移除），真板实测启动。
 - 📚 **完整的 0→1 学习路径** — 工具链 → U-Boot → 内核 → Rootfs → 驱动 → 实战，每步都有文档与示例，不再是"略去一万字"的坑人教程。
 - ✅ **CI/CD 全覆盖** — 每次提交自动验证 U-Boot、Linux 内核与 rootfs 构建，ccache 加速。
 

@@ -116,10 +116,42 @@ export type NavItemWithLinkAndItems = Omit<
   DefaultTheme.NavItemWithLink,
   'items'
 > & {
-  items: DefaultTheme.NavItem[]
+  items?: DefaultTheme.NavItem[]
+  /** mega menu 的分列数据。有 columns 时优先渲染分栏面板,items 不再使用。 */
+  columns?: NavMegaColumn[]
+  /** mega menu 底部通栏链接(通常是分区总览)。 */
+  footer?: { text: string; link: string }
+}
+
+/** mega menu 的一列:一个学习分区 + 它下面要露出的几个入口。 */
+export interface NavMegaColumn {
+  title: string
+  links: { text: string; link: string }[]
 }
 
 export type ProjectNavItem = DefaultTheme.NavItem | NavItemWithLinkAndItems
+
+/** 首页「从哪开始」大卡:按读者手上的条件分三条路。 */
+export interface HomeStartPath {
+  /** 卡片左上角的小标签,如「零基础」「有板子」「没板子」。 */
+  tag: string
+  title: string
+  desc: string
+  link: string
+  /** 卡片底部行动文案,如「从 Linux 基础开始」。 */
+  cta: string
+}
+
+/** 首页七个学习分区的紧凑列表行。 */
+export interface HomeSectionItem {
+  /** 编号,如「01」。 */
+  no: string
+  title: string
+  desc: string
+  /** 篇数口径,如「45 篇」。 */
+  count: string
+  link: string
+}
 
 export interface ProjectConfig {
   name: string
@@ -174,6 +206,12 @@ export interface ProjectConfig {
 
   /** 首页截图轮播数据。留空/不设则首页不渲染轮播。 */
   homeScreenshots?: HomeScreenshot[]
+
+  /** 首页「从哪开始」三条路径。留空/不设则首页不渲染这一块。 */
+  homeStartPaths?: HomeStartPath[]
+
+  /** 首页七个学习分区紧凑列表。留空/不设则首页不渲染这一块。 */
+  homeSections?: HomeSectionItem[]
 
   /** 首页学习路线图数据。留空/不设则首页不渲染路线图。 */
   homeRoadmap?: HomeRoadmapConfig

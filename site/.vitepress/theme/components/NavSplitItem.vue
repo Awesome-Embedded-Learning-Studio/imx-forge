@@ -2,17 +2,27 @@
 // 顶栏「可点击 + 可展开」的复合导航项。
 //
 // VitePress 内置的 VPNavBarMenu 用 `'link' in item` 做判定:同一项既有 link 又有
-// items 时,只渲染链接、丢掉二级菜单。这里把两者拆成两个可点击区域 ——
-// 文字是链接(直达分区总览),右侧小箭头负责展开二级菜单(悬停即开)。
+// items 时,只渲染链接、丢掉二级菜单。这里把两者拆成两个可点击区域 —— 文字是链接
+// (直达分区总览),右侧小箭头负责展开二级菜单(悬停即开)。
+//
+// 两种面板:
+//   items   → 内置 VPMenu,单项下拉(参考 / 更多这类四五个链接的组)
+//   columns → 四列 mega 面板(教程把 7 个学习分区摊成一屏,不用一层层点)
+// mega 面板用 fixed 居中:教程项在最左边,如果按普通下拉右对齐会伸出视口左侧;
+// 固定宽度改成 min(760px, 100vw - 32px),从 768 到 1440 都不会顶到边。
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { withBase } from 'vitepress'
 import VPNavBarMenuLink from 'vitepress/dist/client/theme-default/components/VPNavBarMenuLink.vue'
 import VPMenu from 'vitepress/dist/client/theme-default/components/VPMenu.vue'
+import type { NavMegaColumn } from '../../../config/schema'
 
 const props = defineProps<{
   item: {
     text: string
     link: string
-    items: any[]
+    items?: any[]
+    columns?: NavMegaColumn[]
+    footer?: { text: string; link: string }
     activeMatch?: string
   }
 }>()
@@ -23,6 +33,8 @@ const linkItem = computed(() => ({
   link: props.item.link,
   activeMatch: props.item.activeMatch,
 }))
+
+const isMega = computed(() => !!props.item.columns?.length)
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
@@ -68,8 +80,36 @@ onBeforeUnmount(() => {
       <span class="vpi-chevron-down" />
     </button>
 
-    <div class="VPNavBarMenuSplit-menu" :class="{ open }">
-      <VPMenu :items="item.items" />
+    <div
+      class="VPNavBarMenuSplit-menu"
+      :class="{ open, 'is-mega': isMega }"
+    >
+      <div v-if="isMega" class="split-mega">
+        <div class="split-mega__grid">
+          <div
+            v-for="col in item.columns"
+            :key="col.title"
+            class="split-mega__col"
+          >
+            <p class="split-mega__title">{{ col.title }}</p>
+            <ul class="split-mega__links">
+              <li v-for="l in col.links" :key="l.link">
+                <a :href="withBase(l.link)" @click="open = false">{{ l.text }}</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <a
+          v-if="item.footer"
+          class="split-mega__footer"
+          :href="withBase(item.footer.link)"
+          @click="open = false"
+        >
+          {{ item.footer.text }}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <VPMenu v-else :items="item.items ?? []" />
     </div>
   </div>
 </template>
@@ -113,5 +153,90 @@ onBeforeUnmount(() => {
 .VPNavBarMenuSplit-menu.open {
   opacity: 1;
   visibility: visible;
+}
+
+/* ── mega 面板:右对齐到视口右边距,紧挨导航下方 ──
+   不居中:教程项本身在右侧,面板从它正下方展开,鼠标不用横穿半屏。 */
+.VPNavBarMenuSplit-menu.is-mega {
+  position: fixed;
+  top: var(--vp-nav-height);
+  right: 24px;
+  left: auto;
+  width: min(760px, calc(100vw - 32px));
+  z-index: 40;
+}
+
+.split-mega {
+  padding: 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  background: var(--vp-c-bg-elv);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.split-mega__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.split-mega__title {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--vp-c-text-1);
+}
+
+.split-mega__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.split-mega__links a {
+  display: block;
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--vp-c-text-2);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.split-mega__links a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.split-mega__col:last-child {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--vp-c-brand-soft);
+}
+
+.split-mega__col:last-child .split-mega__title {
+  border-bottom-color: transparent;
+  color: var(--vp-c-brand-1);
+}
+
+.split-mega__footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--vp-c-divider);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+}
+
+.split-mega__footer:hover {
+  color: var(--vp-c-brand-2);
 }
 </style>

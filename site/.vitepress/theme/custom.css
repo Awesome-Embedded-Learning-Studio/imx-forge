@@ -848,3 +848,29 @@ body.rs-resizing {
     display: block;
   }
 }
+
+/* ── 顶栏窄屏收拢 ─────────────────────────────────────────────
+   4 项导航 + 搜索 + 字号切换 + GitHub + 主题,在 768–1280 之间放不下:
+   VitePress 在 <1280 已经把主题/社交收进「…」菜单,字号切换器再留着就和它并排打架。
+   故字号切换器 <1280 收起,≥1280 与主题、GitHub 一起完整显示;
+   搜索在 <960 再收成图标,保证 768px 处不横向溢出。 */
+@media (max-width: 1279px) {
+  .VPNavBar .font-size-switcher {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .VPNavBarSearch .DocSearch-Button {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .VPNavBarSearch .DocSearch-Button-Placeholder,
+  .VPNavBarSearch .DocSearch-Button-Keys {
+    display: none;
+  }
+}

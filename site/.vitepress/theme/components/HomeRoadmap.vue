@@ -1,12 +1,25 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 import type { HomeRoadmapConfig, RoadmapStatus } from '../../config/schema'
 
-// 首页「学习路线图」:阶段卡网格 + 状态徽标 + 章数。
-// 数据来自 project.config.ts 的 homeRoadmap(由 roadmap prop 注入),纯 HTML/CSS,零运行时依赖。
-// 移植自 C-Journey 的纯 HTML 版(AMCPP 原版用 mermaid,这里不引入 mermaid 依赖)。
+// 首页「学习路线图」:默认只露前 4 个阶段,其余收起来。
+// 原来 7 个阶段全展开占 864px,把后面的社区入口顶到很下面;现在先给主线,
+// 想看全的再点开。数据来自 project.config.ts 的 homeRoadmap(由 prop 注入)。
+const props = defineProps<{ roadmap: HomeRoadmapConfig }>()
 
-defineProps<{ roadmap: HomeRoadmapConfig }>()
+const COLLAPSED_COUNT = 4
+const expanded = ref(false)
+
+const hiddenCount = computed(() =>
+  Math.max(0, props.roadmap.stages.length - COLLAPSED_COUNT),
+)
+
+const visibleStages = computed(() =>
+  expanded.value
+    ? props.roadmap.stages
+    : props.roadmap.stages.slice(0, COLLAPSED_COUNT),
+)
 
 const statusMeta: Record<RoadmapStatus, { mark: string; label: string; cls: string }> = {
   done:      { mark: '✓', label: '已完成',   cls: 'rm-chip--done' },
@@ -18,22 +31,14 @@ const statusMeta: Record<RoadmapStatus, { mark: string; label: string; cls: stri
 <template>
   <section id="roadmap" class="home-roadmap">
     <div class="home-roadmap__card">
-      <h2 class="home-roadmap__title">{{ roadmap.title ?? '学习路线图' }}</h2>
-
-      <div class="home-roadmap__legend">
-        <span
-          v-for="(m, k) in statusMeta"
-          :key="k"
-          class="rm-chip"
-          :class="m.cls"
-        >
-          <span class="rm-chip__mark">{{ m.mark }}</span>{{ m.label }}
-        </span>
+      <div class="home-roadmap__head">
+        <h2 class="home-roadmap__title">{{ roadmap.title ?? '学习路线图' }}</h2>
+        <span class="home-roadmap__count">{{ roadmap.stages.length }} 个阶段</span>
       </div>
 
       <div class="home-roadmap__stages">
         <a
-          v-for="s in roadmap.stages"
+          v-for="s in visibleStages"
           :key="s.dir || s.no"
           class="rm-stage"
           :class="`rm-stage--${s.status}`"
@@ -54,6 +59,17 @@ const statusMeta: Record<RoadmapStatus, { mark: string; label: string; cls: stri
         </a>
       </div>
 
+      <button
+        v-if="hiddenCount"
+        type="button"
+        class="home-roadmap__toggle"
+        :aria-expanded="expanded"
+        @click="expanded = !expanded"
+      >
+        {{ expanded ? '收起，只看主线' : `展开其余 ${hiddenCount} 个阶段` }}
+        <span class="home-roadmap__toggle-arrow" :class="{ up: expanded }" aria-hidden="true">▾</span>
+      </button>
+
       <p v-if="roadmap.next" class="home-roadmap__next">{{ roadmap.next }}</p>
     </div>
   </section>
@@ -62,21 +78,19 @@ const statusMeta: Record<RoadmapStatus, { mark: string; label: string; cls: stri
 <style scoped>
 .home-roadmap {
   max-width: 1152px;
-  margin: 40px auto 56px;
+  margin: 24px auto 0;
   padding: 0 24px;
   scroll-margin-top: 80px;
-  animation: roadmap-fade-up 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }
 
 .home-roadmap__card {
-  padding: 28px 32px;
+  padding: 24px 28px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 14px;
   background-color: var(--vp-c-bg);
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.04),
     0 1px 2px rgba(0, 0, 0, 0.06);
-  text-align: center;
 }
 
 .dark .home-roadmap__card {
@@ -87,66 +101,39 @@ const statusMeta: Record<RoadmapStatus, { mark: string; label: string; cls: stri
     0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
+.home-roadmap__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
 .home-roadmap__title {
-  margin: 0 0 18px;
+  margin: 0;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.4;
   color: var(--vp-c-text-1);
-  border-top: 0;
-  padding-top: 0;
 }
 
-/* ── Legend ─────────────────────────────────── */
-.home-roadmap__legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 24px;
+.home-roadmap__count {
+  font-size: 12.5px;
+  color: var(--vp-c-text-3);
 }
-
-.rm-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg-soft);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--vp-c-text-1);
-  white-space: nowrap;
-}
-
-.rm-chip__mark {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.rm-chip--done .rm-chip__mark,
-.rm-chip--done .rm-stage__badge-mark { color: var(--vp-c-green-1); }
-.rm-chip--doing .rm-chip__mark,
-.rm-chip--doing .rm-stage__badge-mark { color: #ffc107; }
-.rm-chip--todo .rm-chip__mark,
-.rm-chip--todo .rm-stage__badge-mark { color: var(--vp-c-text-3); }
 
 /* ── Stage cards ────────────────────────────── */
 .home-roadmap__stages {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  margin-bottom: 24px;
-  text-align: left;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .rm-stage {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 18px 20px;
+  gap: 6px;
+  padding: 16px 18px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
   background: var(--vp-c-bg);
@@ -193,9 +180,14 @@ const statusMeta: Record<RoadmapStatus, { mark: string; label: string; cls: stri
   color: var(--vp-c-text-2);
 }
 
+.rm-stage__badge-mark { color: var(--vp-c-text-3); }
+.rm-stage--done .rm-stage__badge-mark { color: var(--vp-c-green-1); }
+.rm-stage--reviewing .rm-stage__badge-mark { color: #ffc107; }
+.rm-stage--planned .rm-stage__badge-mark { color: var(--vp-c-text-3); }
+
 .rm-stage__name {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
   color: var(--vp-c-text-1);
@@ -207,36 +199,64 @@ const statusMeta: Record<RoadmapStatus, { mark: string; label: string; cls: stri
 
 .rm-stage__desc {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.65;
   color: var(--vp-c-text-2);
   flex: 1;
 }
 
+/* ── 展开 / 收起 ─────────────────────────────── */
+.home-roadmap__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 7px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.home-roadmap__toggle:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.home-roadmap__toggle-arrow {
+  font-size: 11px;
+  transition: transform 0.25s ease;
+}
+
+.home-roadmap__toggle-arrow.up {
+  transform: rotate(180deg);
+}
+
 .home-roadmap__next {
-  margin: 0 auto;
-  max-width: 720px;
-  font-size: 14px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--vp-c-divider);
+  font-size: 13px;
   line-height: 1.7;
   color: var(--vp-c-text-2);
 }
 
-@keyframes roadmap-fade-up {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0); }
+@media (max-width: 767px) {
+  .home-roadmap { padding: 0 16px; margin-top: 20px; }
+  .home-roadmap__card { padding: 20px 16px; }
+  .home-roadmap__title { font-size: 18px; }
+  .home-roadmap__stages { grid-template-columns: 1fr; }
+  .rm-stage__name { font-size: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-roadmap { animation: none !important; }
-  .rm-stage { transition: none; }
-}
-
-@media (max-width: 639px) {
-  .home-roadmap { padding: 0 16px; margin: 28px auto 36px; }
-  .home-roadmap__card { padding: 22px 18px; }
-  .home-roadmap__title { font-size: 18px; }
-  .home-roadmap__stages { grid-template-columns: 1fr; }
-  .rm-chip { font-size: 13px; padding: 7px 13px; }
-  .rm-stage__name { font-size: 16px; }
+  .rm-stage,
+  .home-roadmap__toggle-arrow {
+    transition: none;
+  }
 }
 </style>

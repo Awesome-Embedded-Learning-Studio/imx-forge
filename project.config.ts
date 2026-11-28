@@ -20,79 +20,101 @@ export default defineProject({
   // 「右侧箭头」展开二级菜单(列出该分区包含的章节)。这是主题覆盖后的复合行为
   // (见 site/.vitepress/theme/components/NavSplitItem.vue):VitePress 内置版
   // 只要项里有 link 就会丢掉 items,所以必须覆盖。
+  // 顶栏 = 4 个一级入口 + 教程 mega menu。
+  // 教程把 7 个学习分区摊成一屏,其余三组收二级菜单:导航最小宽度从 938px 降到
+  // 700 出头,1100px 视口下不再把右侧内容挤出屏幕(旧配置 10 项,1100px 就开始切)。
+  // 首页入口由左侧 logo 承担,GitHub 入口由右上角 socialLinks 图标承担,不再占导航位。
   nav: {
     'zh-CN': [
-      { text: '首页', link: '/' },
       {
-        text: '快速上手',
-        link: '/tutorial/#快速上手',
-        activeMatch: '^/tutorial/(start)/',
-        items: [
-          { text: '学习路线图', link: '/tutorial/start/00_roadmap' },
-          { text: 'Docker 一键环境', link: '/tutorial/start/06_docker_basics' },
-          { text: '没有板子？QEMU 直启', link: '/tutorial/emu/01_why_emulation' },
-          { text: '硬件清单与接线', link: '/tutorial/start/03_hardware_quick_reference' },
-          { text: '首次上电验收', link: '/tutorial/start/05_first_boot_check' },
-          { text: '全部教程总览', link: '/tutorial/' },
+        text: '教程',
+        link: '/tutorial/',
+        activeMatch: '^/tutorial/',
+        columns: [
+          {
+            title: '快速上手',
+            links: [
+              { text: '学习路线图', link: '/tutorial/start/00_roadmap' },
+              { text: 'Docker 一键环境', link: '/tutorial/start/06_docker_basics' },
+              { text: '没有板子？QEMU 直启', link: '/tutorial/emu/01_why_emulation' },
+              { text: '硬件清单与接线', link: '/tutorial/start/03_hardware_quick_reference' },
+            ],
+          },
+          {
+            title: '环境与基础',
+            links: [
+              { text: 'Linux 基础预备营', link: '/tutorial/linux-basics/' },
+              { text: 'Docker 教程', link: '/tutorial/start/06_docker_basics' },
+              { text: '开发环境配置', link: '/tutorial/workflow/' },
+            ],
+          },
+          {
+            title: '系统构建',
+            links: [
+              { text: 'U-Boot 移植', link: '/tutorial/uboot/' },
+              { text: '内核移植', link: '/tutorial/kernel/' },
+              { text: '根文件系统', link: '/tutorial/rootfs/' },
+              { text: 'Buildroot 构建', link: '/tutorial/buildroot/' },
+            ],
+          },
+          {
+            title: '驱动与实战',
+            links: [
+              { text: '驱动开发', link: '/tutorial/driver/' },
+              { text: '应用项目 light-meter', link: '/tutorial/project/' },
+              { text: '完整系统构建', link: '/tutorial/build/04_full_system_build' },
+            ],
+          },
+          {
+            title: '模拟与调试',
+            links: [
+              { text: 'QEMU 板级模拟', link: '/tutorial/emu/' },
+              { text: '调试与排错', link: '/tutorial/debug/' },
+            ],
+          },
+          {
+            title: '烧录与进阶',
+            links: [
+              { text: '镜像与烧录', link: '/tutorial/flash/' },
+              { text: '构建进阶', link: '/tutorial/build/' },
+            ],
+          },
+          {
+            title: '速查与参考',
+            links: [
+              { text: '命令速查', link: '/tutorial/commands/' },
+              { text: '第三方支持', link: '/tutorial/third_party/' },
+            ],
+          },
+          {
+            title: '全部教程',
+            links: [
+              { text: '7 个学习分区总览', link: '/tutorial/' },
+              { text: '来稿与投稿', link: '/tutorial/contrib/' },
+            ],
+          },
         ],
       },
       {
-        text: '环境与基础',
-        link: '/tutorial/#环境与基础',
-        activeMatch: '^/tutorial/(linux-basics|workflow|start/0[67])/',
+        text: '参考',
+        link: '/reference/',
+        activeMatch: '^/(reference|tutorial/(commands|third_party))|^/engineering/scripts/',
         items: [
-          { text: 'Linux 基础预备营', link: '/tutorial/linux-basics/' },
-          { text: 'Docker 教程', link: '/tutorial/start/06_docker_basics' },
-          { text: '开发环境配置', link: '/tutorial/workflow/' },
-        ],
-      },
-      {
-        text: '系统构建',
-        link: '/tutorial/#系统构建',
-        activeMatch: '^/tutorial/(start|uboot|kernel|rootfs|buildroot)/',
-        items: [
-          { text: '入门准备', link: '/tutorial/start/' },
-          { text: 'U-Boot 移植', link: '/tutorial/uboot/' },
-          { text: '内核移植', link: '/tutorial/kernel/' },
-          { text: '根文件系统', link: '/tutorial/rootfs/' },
-          { text: 'Buildroot 构建', link: '/tutorial/buildroot/' },
-          { text: '完整系统构建', link: '/tutorial/build/04_full_system_build' },
-        ],
-      },
-      {
-        text: '驱动与实战',
-        link: '/tutorial/#驱动与实战',
-        activeMatch: '^/tutorial/(driver|project)/',
-        items: [
-          { text: '驱动开发', link: '/tutorial/driver/' },
-          { text: '应用项目 light-meter', link: '/tutorial/project/' },
-        ],
-      },
-      {
-        text: '模拟与调试',
-        link: '/tutorial/#模拟与调试',
-        activeMatch: '^/tutorial/(emu|debug)/',
-        items: [
-          { text: 'QEMU 板级模拟', link: '/tutorial/emu/' },
-          { text: '调试与排错', link: '/tutorial/debug/' },
-        ],
-      },
-      {
-        text: '烧录与进阶',
-        link: '/tutorial/#烧录与进阶',
-        activeMatch: '^/tutorial/(flash|build)/',
-        items: [
-          { text: '镜像与烧录', link: '/tutorial/flash/' },
-          { text: '构建进阶', link: '/tutorial/build/' },
-        ],
-      },
-      {
-        text: '速查',
-        link: '/tutorial/#速查与参考',
-        activeMatch: '^/tutorial/(commands|third_party)/',
-        items: [
+          { text: '参考手册', link: '/reference/' },
           { text: '命令速查', link: '/tutorial/commands/' },
           { text: '第三方支持', link: '/tutorial/third_party/' },
+          { text: '脚本手册', link: '/engineering/scripts/' },
+        ],
+      },
+      {
+        text: '社区',
+        activeMatch: '^/(community|tutorial/contrib)/',
+        items: [
+          { text: '常见问题', link: '/community/qa/' },
+          { text: '技术笔记', link: '/community/notes/' },
+          { text: '贡献者', link: '/community/team/' },
+          { text: '来稿', link: '/tutorial/contrib/' },
+          { text: 'QQ 交流群', link: 'https://qm.qq.com/q/tEsFhL8eB2' },
         ],
       },
       {
@@ -100,15 +122,11 @@ export default defineProject({
         items: [
           { text: '项目架构', link: '/engineering/architecture/' },
           { text: 'CI/CD', link: '/engineering/ci/' },
-          { text: '脚本手册', link: '/engineering/scripts/' },
           { text: '发布流程', link: '/engineering/release/' },
-          { text: '参考手册', link: '/reference/' },
-          { text: '技术笔记', link: '/community/notes/' },
-          { text: '来稿', link: '/tutorial/contrib/' },
-          { text: '贡献者', link: '/community/team/' },
+          { text: '开发指南', link: '/engineering/development/' },
+          { text: '待办清单', link: '/todo/' },
         ],
       },
-      { text: 'GitHub', link: 'https://github.com/Awesome-Embedded-Learning-Studio/imx-forge' },
     ],
   },
 
@@ -253,6 +271,44 @@ export default defineProject({
     },
   ],
 
+  // 首页「从哪开始」三条路径:按读者手上的条件分流,替代原来 9 张同重特性卡里的前排。
+  // 卡片高度有限,desc 控制在两行内;cta 是卡片底部的行动文案。
+  homeStartPaths: [
+    {
+      tag: '零基础',
+      title: '先补 Linux 底子',
+      desc: '38 篇 Ubuntu 实用教程,从命令行到交叉编译,学完能独立看懂后面每一条命令。',
+      link: '/tutorial/linux-basics/',
+      cta: '从 Linux 基础开始',
+    },
+    {
+      tag: '手上有板子',
+      title: '先把系统跑起来',
+      desc: '对硬件接口、装工具链、烧第一版镜像,再按顺序走 U-Boot、内核、rootfs。',
+      link: '/tutorial/start/00_roadmap',
+      cta: '看学习路线图',
+    },
+    {
+      tag: '还没有板子',
+      title: 'QEMU 上先跑通',
+      desc: 'Docker 起工具链,QEMU 模拟 i.MX6ULL 板级,没有硬件也能跟完整条主线。',
+      link: '/tutorial/emu/01_why_emulation',
+      cta: '走模拟路线',
+    },
+  ],
+
+  // 首页七个学习分区紧凑列表:一行一个分区,篇数是各分区物理目录下 .md 的实际计数
+  // (快速上手跨目录精选,按入口数写)。目录增删后要回来更新这里的数字。
+  homeSections: [
+    { no: '01', title: '快速上手', desc: '三条最短路径:有板、没板、已配好环境,各走一条。', count: '5 个入口', link: '/tutorial/#快速上手' },
+    { no: '02', title: '环境与基础', desc: 'Linux 底子,加一套开箱即用的开发环境。', count: '45 篇', link: '/tutorial/#环境与基础' },
+    { no: '03', title: '系统构建', desc: '工具链、U-Boot、内核、rootfs、Buildroot 到整机启动。', count: '94 篇', link: '/tutorial/#系统构建' },
+    { no: '04', title: '驱动与实战', desc: '字符设备到 pinctrl/GPIO,收口到 light-meter 项目。', count: '128 篇', link: '/tutorial/#驱动与实战' },
+    { no: '05', title: '模拟与调试', desc: '没有板子怎么跑,跑不通怎么查。', count: '14 篇', link: '/tutorial/#模拟与调试' },
+    { no: '06', title: '烧录与进阶', desc: '镜像写进 SD 卡或 eMMC,构建流程工程化。', count: '16 篇', link: '/tutorial/#烧录与进阶' },
+    { no: '07', title: '速查与参考', desc: '命令、参数、第三方组件,不按顺序读。', count: '6 篇', link: '/tutorial/#速查与参考' },
+  ],
+
   // 首页学习路线图:阶段卡 + 状态徽标 + 章数。
   homeRoadmap: {
     title: '学习路线图',
@@ -326,7 +382,7 @@ export default defineProject({
       group: '645248275',
       link: 'https://qm.qq.com/q/tEsFhL8eB2',
       qrCode: '/qq-group.svg',
-      desc: '搭建环境卡住、内核跑不起来、驱动写了没反应 —— 欢迎进群与作者和同学们一起踩坑。',
+      desc: '搭建环境卡住、内核跑不起来、驱动写了没反应 —— 进群问作者和同学。',
     },
   },
 

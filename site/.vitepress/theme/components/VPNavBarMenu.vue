@@ -23,7 +23,7 @@ const { theme } = useData()
     </span>
     <template v-for="(item, index) in theme.nav" :key="index">
       <NavSplitItem
-        v-if="(item as any).link && (item as any).items"
+        v-if="(item as any).link && ((item as any).items || (item as any).columns)"
         :item="item as any"
       />
       <VPNavBarMenuLink v-else-if="'link' in item" :item="item" />

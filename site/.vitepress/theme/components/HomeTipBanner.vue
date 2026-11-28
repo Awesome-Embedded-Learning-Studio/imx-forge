@@ -34,37 +34,36 @@ const showBanner = computed(() => !!bannerText.value)
 <style scoped>
 .home-tip-banner {
   max-width: 1152px;
-  margin: -16px auto 32px;
+  margin: 0 auto 32px;
   padding: 16px 24px;
   border-radius: 12px;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: linear-gradient(135deg, rgba(83, 162, 83, 0.12) 0%, rgba(83, 162, 83, 0.06) 100%);
-  border: 2px solid var(--vp-tip-border, rgba(83, 162, 83, 0.3));
+  background: var(--vp-tip-bg, rgba(37, 99, 235, 0.08));
+  border: 1px solid var(--vp-tip-border, rgba(37, 99, 235, 0.22));
   color: var(--vp-tip-text, var(--vp-c-text-2));
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.6;
   font-weight: 500;
-  box-shadow: 0 2px 8px rgba(83, 162, 83, 0.15);
 }
 
 .home-tip-icon {
   flex-shrink: 0;
-  color: var(--vp-tip-accent, #53a253);
+  color: var(--vp-tip-accent, var(--vp-c-brand-1));
   display: flex;
   align-items: center;
 }
 
 .home-tip-text :deep(a) {
-  color: #3b82f6;
+  color: var(--vp-c-brand-1);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 700;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .home-tip-text :deep(a:hover) {
-  color: #2563eb;
+  color: var(--vp-c-brand-2);
 }
 </style>

@@ -55,7 +55,7 @@ defineProps<{ community: CommunityConfig }>()
 <style scoped>
 .home-community {
   max-width: 1152px;
-  margin: 40px auto 56px;
+  margin: 8px auto 56px;
   padding: 0 24px;
   scroll-margin-top: 80px;
   animation: community-fade-up 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
