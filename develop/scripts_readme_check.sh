@@ -14,6 +14,22 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
+# 文档镜像根:脚本 scripts/<rel>.sh 对应文档 <DOC_ROOT>/<rel>.sh.md。
+# 文档最初放在 document/scripts/,后来收进 engineering 卷(document/engineering/scripts/);
+# 这里按目录存在与否自动探测,两个位置都认,以后再挪目录不至于让检查整体失明
+# (2026-11-28 的 CI 失败就是硬编码 document/scripts 导致 30 个脚本全被判缺失)。
+DOC_ROOT=""
+for candidate in "${PROJECT_ROOT}/document/engineering/scripts" "${PROJECT_ROOT}/document/scripts"; do
+    if [ -d "${candidate}" ]; then
+        DOC_ROOT="${candidate}"
+        break
+    fi
+done
+if [ -z "${DOC_ROOT}" ]; then
+    DOC_ROOT="${PROJECT_ROOT}/document/engineering/scripts"
+fi
+DOC_REL="${DOC_ROOT#${PROJECT_ROOT}/}"
+
 # 颜色定义
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -72,7 +88,8 @@ show_help() {
 
 文档镜像规则：
   脚本路径：scripts/build_helper/build-linux.sh
-  文档路径：document/scripts/build_helper/build-linux.sh.md
+  文档路径：${DOC_REL}/build_helper/build-linux.sh.md
+  文档根自动探测：document/engineering/scripts/ 优先，不存在时回落 document/scripts/
 
 EOF
 }
@@ -201,6 +218,7 @@ EOF
 main() {
     log_info "开始检查 scripts/ 目录..."
     log_info "项目根目录: ${PROJECT_ROOT}"
+    log_info "文档根目录: ${DOC_REL}"
     echo ""
 
     # 检查 scripts 目录是否存在
@@ -226,7 +244,7 @@ main() {
     log_debug "扫描文档文件..."
     while IFS= read -r -d '' doc_file; do
         DOC_FILES+=("$doc_file")
-    done < <(find "${PROJECT_ROOT}/document/scripts" -type f -name "*.sh.md" -print0 | sort -z)
+    done < <(find "${DOC_ROOT}" -type f -name "*.sh.md" -print0 | sort -z)
 
     TOTAL_SCRIPTS=${#SCRIPT_FILES[@]}
 
@@ -239,14 +257,14 @@ main() {
 
     for script_file in "${SCRIPT_FILES[@]}"; do
         relative_script="$(get_relative_path "$script_file" "$PROJECT_ROOT")"
-        # 移除 scripts/ 前缀，因为我们会添加 document/scripts/
+        # 移除 scripts/ 前缀，再拼到文档根上
         doc_relative="${relative_script#scripts/}"
-        expected_doc="${PROJECT_ROOT}/document/scripts/${doc_relative}.md"
+        expected_doc="${DOC_ROOT}/${doc_relative}.md"
 
         if [ -f "$expected_doc" ]; then
             ((HAS_DOCS++))
             if [ ${VERBOSE} -eq 1 ]; then
-                echo -e "  ${GREEN}✓${NC} ${relative_script} → document/scripts/${doc_relative}.md"
+                echo -e "  ${GREEN}✓${NC} ${relative_script} → ${DOC_REL}/${doc_relative}.md"
             fi
         else
             ((MISSING_DOCS++))
@@ -260,8 +278,8 @@ main() {
 
     for doc_file in "${DOC_FILES[@]}"; do
         relative_doc="$(get_relative_path "$doc_file" "$PROJECT_ROOT")"
-        # 移除 document/scripts/ 前缀和 .md 后缀得到脚本路径
-        script_relative="${relative_doc#document/scripts/}"
+        # 移除文档根前缀和 .md 后缀得到脚本路径
+        script_relative="${relative_doc#${DOC_REL}/}"
         script_relative="${script_relative%.md}"
         expected_script="${PROJECT_ROOT}/scripts/${script_relative}"
 
@@ -289,13 +307,15 @@ main() {
         for script_file in "${MISSING_LIST[@]}"; do
             relative_script="$(get_relative_path "$script_file" "$PROJECT_ROOT")"
             doc_relative="${relative_script#scripts/}"
-            expected_doc="${PROJECT_ROOT}/document/scripts/${doc_relative}.md"
+            expected_doc="${DOC_ROOT}/${doc_relative}.md"
             create_doc_template "$script_file" "$expected_doc"
         done
 
         echo ""
         log_info "已创建 ${MISSING_DOCS} 个文档模板"
-        log_info "请编辑文档内容：vim document/scripts/$(get_relative_path "${MISSING_LIST[0]}" "$PROJECT_ROOT").md"
+        first_relative="$(get_relative_path "${MISSING_LIST[0]}" "$PROJECT_ROOT")"
+        first_doc="${first_relative#scripts/}"
+        log_info "请编辑文档内容：vim ${DOC_REL}/${first_doc}.md"
     fi
 
     # 返回状态码
