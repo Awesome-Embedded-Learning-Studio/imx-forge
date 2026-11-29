@@ -19,33 +19,31 @@
 
 ### 构建流程概览
 
-```
-release-all.sh
-    ├─ Stage 1: U-Boot Bootloader   ── build_helper/build-uboot.sh        --release
-    ├─ Stage 2: Linux Kernel        ── build_helper/build-linux.sh --release [--fast-build]
-    ├─ Stage 3: RootFS via buildroot── build_helper/build-buildroot.sh
-    ├─ Stage 4: RootFS 验证闸门     ── varified_rootfs_ok.sh
-    └─ Stage 5: SD/eMMC 镜像        ── image_builder/build_imx6ull_image.sh
-```
+::: dir-tree release-all.sh
+- `Stage 1: U-Boot Bootloader   ── build_helper/build-uboot.sh        --release`
+- `Stage 2: Linux Kernel        ── build_helper/build-linux.sh --release [--fast-build]`
+- `Stage 3: RootFS via buildroot── build_helper/build-buildroot.sh`
+- `Stage 4: RootFS 验证闸门     ── varified_rootfs_ok.sh`
+- `Stage 5: SD/eMMC 镜像        ── image_builder/build_imx6ull_image.sh`
+:::
 
 > Stage 1/2 的 `--release` 让 `build-*.sh` 经 `lib/release.sh` 先做 release 编排（reset 净源码→打 patch→建 release 分支→设 SOURCE_DATE_EPOCH→写 build_info.txt），再走编译。Stage 3 的 rootfs 走 overlay，不需要这套 git 编排，直接由 buildroot 构建。
 
 ### 依赖关系
 
-```
-release-all.sh
-    ├─ scripts/build_helper/build-uboot.sh          (Stage 1)
-    ├─ scripts/build_helper/build-linux.sh          (Stage 2, mainline 单轨)
-    ├─ scripts/build_helper/build-buildroot.sh      (Stage 3)
-    ├─ scripts/varified_rootfs_ok.sh                (Stage 4)
-    ├─ scripts/image_builder/build_imx6ull_image.sh (Stage 5)
-    ├─ scripts/lib/logging.sh
-    ├─ scripts/lib/release.sh   (build-*.sh --release 调用的 release 编排库)
-    └─ third_party/
-        ├─ uboot-mainline/
-        ├─ linux_mainline/
-        └─ buildroot/
-```
+::: dir-tree release-all.sh
+- `scripts/build_helper/build-uboot.sh` — Stage 1
+- `scripts/build_helper/build-linux.sh` — Stage 2, mainline 单轨
+- `scripts/build_helper/build-buildroot.sh` — Stage 3
+- `scripts/varified_rootfs_ok.sh` — Stage 4
+- `scripts/image_builder/build_imx6ull_image.sh` — Stage 5
+- `scripts/lib/logging.sh`
+- `scripts/lib/release.sh` — build-*.sh --release 调用的 release 编排库
+- `third_party/`
+  - `uboot-mainline/`
+  - `linux_mainline/`
+  - `buildroot/`
+:::
 
 ## 参数说明
 
@@ -88,39 +86,13 @@ release-all.sh
 
 ### 总体架构
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  0. 初始化                                                   │
-│     解析参数 → 设置目录 → 加载日志库                          │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  1. 确定构建阶段                                             │
-│     --stage N(1-5) 校验 → 否则 stages=(1 2 3 4 5)            │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  2. 子模块就绪检查                                           │
-│     ensure_submodules_initialized(按 stage)                  │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  3. 准备输出目录                                             │
-│     release-latest 存在 → --continue 续用 / 否则归档为        │
-│     release-YYYYMMDD-HHMMSS(Stage 4/5 单跑时不归档)          │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  4. 依次执行阶段(--continue 时跳过已完成)                     │
-│     Stage 1 → 2 → 3 → 4 → 5                                 │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  5. create_symlinks + show_summary                           │
-│     images/ 软链 → 产物清单 → 使用说明                        │
-└─────────────────────────────────────────────────────────────┘
-```
-
+::: steps release-all.sh 从进到出
+- 解析参数 | --stage / --continue / --fast-build / --boot-media
+- 子模块检查 | 本次要跑的 Stage 对应的子模块得先初始化
+- 准备输出目录 | 已有 release-latest 时归档或续用
+- 跑 Stage | 1 到 5 依次，--continue 跳过已完成的
+- 收尾 | images/ 建软链，打印产物清单 | output
+:::
 ### 函数详解
 
 #### show_usage()
@@ -204,30 +176,29 @@ done
 
 ## 输出目录结构
 
-```
-out/release-latest/
-├── uboot/                         # U-Boot 产物
-│   ├── u-boot-dtb.imx            # 可烧录 U-Boot 镜像
-│   ├── u-boot-dtb.bin
-│   ├── u-boot.dtb
-│   └── build_info.txt            # (--release 生成)
-├── linux/                         # Linux 内核产物
-│   ├── arch/arm/boot/
-│   │   ├── zImage
-│   │   └── dts/nxp/imx/${DEFAULT_DEVICE_TREE}.dtb
-│   ├── vmlinux
-│   ├── System.map
-│   └── build_info.txt            # (--release 生成)
-├── buildroot/                     # buildroot 构建树(rootfs 源)
-├── rootfs/                        # 完整根文件系统
-│   ├── bin/busybox
-│   ├── sbin/  lib/  usr/  etc/(inittab fstab ...)  ...
-└── images/                        # 便捷符号链接
-    ├── u-boot-dtb.imx -> ../uboot/u-boot-dtb.imx
-    ├── zImage -> ../linux/arch/arm/boot/zImage
-    ├── ${DEFAULT_DEVICE_TREE}.dtb -> ../linux/.../${DEFAULT_DEVICE_TREE}.dtb
-    └── ${DEFAULT_DEVICE_TREE}-${media}.img   # Stage 5 产物
-```
+::: dir-tree out/release-latest/
+- `uboot/` — U-Boot 产物
+  - `u-boot-dtb.imx` — 可烧录 U-Boot 镜像
+  - `u-boot-dtb.bin`
+  - `u-boot.dtb`
+  - `build_info.txt` — (--release 生成)
+- `linux/` — Linux 内核产物
+  - `arch/arm/boot/`
+    - `zImage`
+    - `dts/nxp/imx/${DEFAULT_DEVICE_TREE}.dtb`
+  - `vmlinux`
+  - `System.map`
+  - `build_info.txt` — (--release 生成)
+- `buildroot/` — buildroot 构建树(rootfs 源)
+- `rootfs/` — 完整根文件系统
+  - `bin/busybox`
+  - `sbin/  lib/  usr/  etc/(inittab fstab ...)  ...`
+- `images/` — 便捷符号链接
+  - `u-boot-dtb.imx → ../uboot/u-boot-dtb.imx`
+  - `zImage → ../linux/arch/arm/boot/zImage`
+  - `${DEFAULT_DEVICE_TREE}.dtb → ../linux/.../${DEFAULT_DEVICE_TREE}.dtb`
+  - `${DEFAULT_DEVICE_TREE}-${media}.img` — Stage 5 产物
+:::
 
 ### 归档目录
 

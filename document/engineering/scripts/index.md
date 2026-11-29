@@ -2,7 +2,7 @@
 title: 构建脚本
 ---
 
-<PageHeader icon="📜" title="脚本文档" description="IMX-Forge 构建系统的脚本说明" />
+<PageHeader title="脚本文档" description="IMX-Forge 构建系统的脚本说明" />
 
 ## 主要脚本
 
@@ -21,21 +21,20 @@ title: 构建脚本
 | clean_buildroot.sh | buildroot 清理(D2-009) |
 | copy_to_tftp.sh | 部署内核和设备树到 TFTP 目录 |
 
-::: details 目录结构
-```
-scripts/
-├── build_helper/          # 组件构建脚本
-│   ├── build-uboot.sh
-│   ├── build-linux.sh           # 主线内核（单轨）
-│   ├── build-buildroot.sh       # buildroot rootfs(D2-007)
-│   ├── buildroot_menuconfig.sh  # buildroot 配置(D2-008)
-│   └── clean_buildroot.sh       # buildroot 清理(D2-009)
-├── release-all.sh         # 一键构建
-├── patch_maker.sh         # 补丁生成
-├── lib/                   # 共享库(logging/progress/release)
-├── logo_helper/           # Logo 处理
-└── server_helper/         # 服务器工具
-```
+**目录结构**
+
+::: dir-tree scripts/
+- `build_helper/` — 组件构建脚本
+  - `build-uboot.sh`
+  - `build-linux.sh` — 主线内核（单轨）
+  - `build-buildroot.sh` — buildroot rootfs(D2-007)
+  - `buildroot_menuconfig.sh` — buildroot 配置(D2-008)
+  - `clean_buildroot.sh` — buildroot 清理(D2-009)
+- `release-all.sh` — 一键构建
+- `patch_maker.sh` — 补丁生成
+- `lib/` — 共享库(logging/progress/release)
+- `logo_helper/` — Logo 处理
+- `server_helper/` — 服务器工具
 :::
 
 ::: details 使用方法
@@ -53,8 +52,8 @@ scripts/
 :::
 
 ::: details 延伸阅读
-- [构建系统文档](../architecture/BUILD_SYSTEM)
-- [补丁系统文档](../architecture/PATCH_SYSTEM)
+- [构建系统文档](../architecture/build-system/)
+- [补丁系统文档](../architecture/patch-system/)
 :::
 
 <ChapterNav variant="sub">

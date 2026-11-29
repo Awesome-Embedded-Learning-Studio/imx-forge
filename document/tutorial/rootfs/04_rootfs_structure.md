@@ -54,18 +54,17 @@ FHS 定义的目录有很多，但对于嵌入式 Rootfs 来说，我们只需�
 
 对于最小化的 Rootfs，`/etc` 目录下至少需要这些文件：
 
-```
-/etc/
-├── inittab          # init 进程配置（BusyBox init 专用）
-├── fstab            # 文件系统挂载表
-├── init.d/          # 启动脚本目录
-│   └── rcS          # 系统初始化脚本
-├── profile          # Shell 环境变量配置
-├── passwd           # 用户数据库
-├── group            # 用户组数据库
-├── shadow           # 用户密码（可选）
-└── networks         # 网络名称数据库（可选）
-```
+::: dir-tree /etc/
+- `inittab` — init 进程配置（BusyBox init 专用）
+- `fstab` — 文件系统挂载表
+- `init.d/` — 启动脚本目录
+  - `rcS` — 系统初始化脚本
+- `profile` — Shell 环境变量配置
+- `passwd` — 用户数据库
+- `group` — 用户组数据库
+- `shadow` — 用户密码（可选）
+- `networks` — 网络名称数据库（可选）
+:::
 
 其中 `inittab`、`fstab` 和 `rcS` 是系统启动必需的，我们后面会详细讲解。
 
@@ -123,12 +122,11 @@ mount -t tmpfs tmpfs /tmp
 
 对于嵌入式 Rootfs，`/usr` 通常包含：
 
-```
-/usr/
-├── bin/          # 非必需的用户命令
-├── sbin/         # 非必需的系统命令
-└── lib/          # 非必需的共享库
-```
+::: dir-tree /usr/
+- `bin/` — 非必需的用户命令
+- `sbin/` — 非必需的系统命令
+- `lib/` — 非必需的共享库
+:::
 
 BusyBox 安装后会在 `/usr` 下面创建一些目录，但大多数情况下是空的。
 

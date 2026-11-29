@@ -481,12 +481,11 @@ imx6ull_20260611_143025.tar.gz: OK
 
 当脚本超过 200 行，就该拆分了。把公共函数抽到 `lib.sh`，主脚本 `source` 进来：
 
-```
-scripts/
-├── lib.sh              ← 公共函数（日志、环境检查）
-├── one_click_build.sh  ← 主脚本
-└── build_imx6ull.sh    ← 板子特定配置
-```
+::: dir-tree scripts/
+- `lib.sh` — 公共函数（日志、环境检查）
+- `one_click_build.sh` — 主脚本
+- `build_imx6ull.sh` — 板子特定配置
+:::
 
 ```bash
 # lib.sh —— 公共函数库

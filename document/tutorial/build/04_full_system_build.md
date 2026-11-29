@@ -482,22 +482,21 @@ tree -L 2 /home/charliechen/imx-forge/rootfs/nfs
 
 输出类似：
 
-```
-/home/charliechen/imx-forge/rootfs/nfs
-├── bin
-│   ├── busybox
-│   ├── sh -> busybox
-│   ├── ls -> busybox
-│   ├── cat -> busybox
-│   ...
-├── sbin
-│   ├── init -> busybox
-│   ...
-├── usr
-│   ├── bin
-│   └── sbin
-└── linuxrc -> bin/busybox
-```
+::: dir-tree /home/charliechen/imx-forge/rootfs/nfs
+- `bin`
+  - `busybox`
+  - `sh → busybox`
+  - `ls → busybox`
+  - `cat → busybox`
+  - `…`
+- `sbin`
+  - `init → busybox`
+  - `…`
+- `usr`
+  - `bin`
+  - `sbin`
+- `linuxrc → bin/busybox`
+:::
 
 ## 第五步：完善 Rootfs——让系统更完整
 

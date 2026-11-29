@@ -277,4 +277,4 @@ RootFS
 - 想系统补交叉编译的概念(目标三元组、QEMU 用户态模拟):[Linux 基础第 35 章，交叉编译与 imx-forge 衔接](../linux-basics/07-devtools/ch35-crosscompile.md)
 - WSL2 主机的网络与防火墙配置:[开发环境配置卷第一篇](../workflow/01_wsl2_env_config.md)
 - 不想手动配工具链，换 [Docker 路线](06_docker_basics.md):镜像预装同一套 15.2
-- 完整环境文档:[ENVIRONMENT_SETUP](../../engineering/development/ENVIRONMENT_SETUP.md)
+- 完整环境文档:[ENVIRONMENT_SETUP](../../engineering/development/environment-setup/)

@@ -2,7 +2,7 @@
 
 > **目标读者**：所有人 | **阅读时间**：5分钟 | **难度**：🟢 初级
 
-## 📋 目录
+## 目录
 
 - [系统简介](#系统简介)
 - [核心价值](#核心价值)
@@ -18,14 +18,14 @@
 
 IMX-Forge驱动开发基建系统是一套专为Linux驱动开发者设计的自动化构建、部署和验证工具链。通过统一的脚本接口和配置管理，系统消除了传统驱动开发中的重复性工作，让开发者能够专注于核心业务逻辑。
 
-### 🎯 设计目标
+### 设计目标
 
 - **简化流程**：将复杂的驱动构建、设备树编译、部署验证流程标准化
 - **提高效率**：通过自动化脚本减少人工操作错误，提升开发效率
 - **统一管理**：集中管理配置、构建产物和部署流程
 - **可扩展性**：支持多种内核类型、板卡配置和部署方式
 
-### 💡 适用场景
+### 适用场景
 
 - ✅ Linux内核驱动开发（字符设备、平台设备等）
 - ✅ 设备树（Device Tree）开发和维护
@@ -36,7 +36,7 @@ IMX-Forge驱动开发基建系统是一套专为Linux驱动开发者设计的自
 
 ## 核心价值
 
-### 1. 自动化构建流程 🟢
+### 1. 自动化构建流程
 
 **传统方式的问题**：
 ```bash
@@ -55,7 +55,7 @@ dtc -I dts -O dtb -i /path/to/kernel/dts \
 ./scripts/driver_helper/build_driver.sh example-driver alpha-board
 ```
 
-### 2. 统一配置管理 🟢
+### 2. 统一配置管理
 
 **传统方式的问题**：
 - 每次编译都要输入长路径
@@ -67,7 +67,7 @@ dtc -I dts -O dtb -i /path/to/kernel/dts \
 - 支持多内核类型（mainline/imx）
 - 自动检测和配置板卡参数
 
-### 3. 多样化部署支持 🟡
+### 3. 多样化部署支持
 
 **支持4种部署方式**：
 
@@ -78,7 +78,7 @@ dtc -I dts -O dtb -i /path/to/kernel/dts \
 | Local | 本地测试 | `--target=local --local-dir=/path` |
 | Remote | 远程服务器 | `--target=remote --remote=user@host` |
 
-### 4. 完整的产物验证 🟡
+### 4. 完整的产物验证
 
 **自动审查构建产物**：
 - ✅ 驱动模块完整性检查
@@ -90,40 +90,36 @@ dtc -I dts -O dtb -i /path/to/kernel/dts \
 
 ## 系统架构
 
-### 📦 整体结构
+### 整体结构
 
-```
-IMX-Forge/
-├── driver/                          # 驱动源码目录
-│   ├── example-driver/              # 示例驱动
-│   │   └── alpha-board/             # 板卡特定配置
-│   │       ├── Makefile             # 驱动Makefile
-│   │       └── example-driver.c     # 驱动源码
-│   └── device_tree/                 # 设备树目录（新）
-│       └── alpha-board/             # 板卡设备树
-│           └── example-driver/      # 驱动设备树
-│
-├── scripts/
-│   └── driver_helper/               # 驱动辅助脚本
-│       ├── build_driver.sh          # 📝 构建脚本
-│       ├── deploy_driver.sh         # 📦 部署脚本
-│       ├── review_driver.sh         # 🔍 审查脚本
-│       ├── show_device_tree.sh      # 🌳 设备树查看脚本
-│       └── driver_helper.conf       # ⚙️  配置文件
-│
-├── scripts/lib/
-│   └── driver_buildlib.sh           # 📚 构建库（核心逻辑）
-│
-└── out/
-    └── driver_artifacts/            # 构建产物目录
-        └── example-driver/
-            └── alpha-board/
-                ├── example-driver.ko      # 驱动模块
-                ├── example-driver.dtb     # 设备树
-                └── build_info.txt         # 构建信息
-```
+::: dir-tree IMX-Forge/
+- `driver/` — 驱动源码目录
+  - `example-driver/` — 示例驱动
+    - `alpha-board/` — 板卡特定配置
+      - `Makefile` — 驱动Makefile
+      - `example-driver.c` — 驱动源码
+  - `device_tree/` — 设备树目录（新）
+    - `alpha-board/` — 板卡设备树
+      - `example-driver/` — 驱动设备树
+- `scripts/`
+  - `driver_helper/` — 驱动辅助脚本
+    - `build_driver.sh` — 📝 构建脚本
+    - `deploy_driver.sh` — 📦 部署脚本
+    - `review_driver.sh` — 🔍 审查脚本
+    - `show_device_tree.sh` — 🌳 设备树查看脚本
+    - `driver_helper.conf` — ⚙️  配置文件
+- `scripts/lib/`
+  - `driver_buildlib.sh` — 📚 构建库（核心逻辑）
+- `out/`
+  - `driver_artifacts/` — 构建产物目录
+    - `example-driver/`
+      - `alpha-board/`
+        - `example-driver.ko` — 驱动模块
+        - `example-driver.dtb` — 设备树
+        - `build_info.txt` — 构建信息
+:::
 
-### 🔧 核心组件
+### 核心组件
 
 | 组件 | 文件 | 功能 |
 |-----|------|------|
@@ -134,38 +130,20 @@ IMX-Forge/
 | **构建库** | `driver_buildlib.sh` | 核心构建逻辑，被其他脚本调用 |
 | **配置文件** | `driver_helper.conf` | 统一配置管理 |
 
-### 🔄 工作流程
+### 工作流程
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      驱动开发工作流程                        │
-└─────────────────────────────────────────────────────────────┘
-
-  1. 创建驱动                       2. 构建驱动
-  ┌─────────────┐                 ┌─────────────┐
-  │ 编写驱动代码│                 │ build_driver│
-  │ 编写设备树  │                 │     .sh     │
-  └─────────────┘                 └──────┬──────┘
-                                         │
-                                         ▼
-  4. 部署验证                     3. 审查产物
-  ┌─────────────┐                 ┌─────────────┐
-  │ deploy_driver│                │ review_driver│
-  │     .sh     │                 │     .sh     │
-  └──────┬──────┘                 └─────────────┘
-         │
-         ▼
-  ┌─────────────┐
-  │ 目标板卡运行 │
-  │ 验证功能    │
-  └─────────────┘
-```
+::: steps 驱动开发四步
+- 创建驱动 | 写代码、写设备树
+- 构建 | build_driver.sh 出 .ko 和 .dtb
+- 审查 | review_driver.sh 查产物
+- 部署验证 | deploy_driver.sh 推到板子，跑一下
+:::
 
 ---
 
 ## 核心功能
 
-### 1️⃣ 驱动构建 🟢
+### 驱动构建
 
 **功能特性**：
 - ✅ 自动检测内核配置和编译状态
@@ -189,14 +167,13 @@ IMX-Forge/
 ```
 
 **产物位置**：
-```
-out/driver_artifacts/<驱动>/<板卡>/
-├── <驱动>.ko          # 驱动模块
-├── <驱动>.dtb         # 设备树文件
-└── build_info.txt     # 构建信息
-```
+::: dir-tree out/driver_artifacts/<驱动>/<板卡>/
+- `<驱动>.ko` — 驱动模块
+- `<驱动>.dtb` — 设备树文件
+- `build_info.txt` — 构建信息
+:::
 
-### 2️⃣ 设备树编译 🟡
+### 设备树编译
 
 **两阶段编译机制**：
 1. **预处理阶段**：使用`gcc -E`处理宏定义和include
@@ -209,12 +186,12 @@ out/driver_artifacts/<驱动>/<板卡>/
 - ✅ 支持自定义设备树目录
 
 **目录结构**：
-```
-driver/device_tree/<板卡>/<驱动>/
-└── <驱动>.dts          # 设备树源文件
-```
 
-### 3️⃣ 产物部署 🟢
+::: dir-tree driver/device_tree/<板卡>/<驱动>/
+- `<驱动>.dts` — 设备树源文件
+:::
+
+### 产物部署
 
 **4种部署模式**：
 
@@ -246,7 +223,7 @@ driver/device_tree/<板卡>/<驱动>/
   --target=remote --remote=root@192.168.1.100 --remote-path=/lib/modules
 ```
 
-### 4️⃣ 产物审查 🟡
+### 产物审查
 
 **检查项目**：
 - ✅ 驱动模块架构验证（ARM）
@@ -276,7 +253,7 @@ driver/device_tree/<板卡>/<驱动>/
   ✓ 格式验证通过
 ```
 
-### 5️⃣ 设备树可视化 🟢
+### 设备树可视化
 
 **功能特性**：
 - ✅ 美化显示设备树节点结构
@@ -303,9 +280,9 @@ driver/device_tree/<板卡>/<驱动>/
 
 ## 快速开始
 
-### ⚡ 5分钟上手指南
+### 5分钟上手指南
 
-#### 前置条件 🟢
+#### 前置条件
 
 确保已安装以下工具：
 ```bash
@@ -316,7 +293,7 @@ which make gcc dtc modinfo
 sudo apt-get install build-essential device-tree-compiler
 ```
 
-#### 步骤1：配置系统 🟢
+#### 步骤1：配置系统
 
 创建配置文件（可选）：
 ```bash
@@ -330,7 +307,7 @@ TFTP_DIR="${HOME}/tftp"              # TFTP目录
 NFS_DIR="rootfs/nfs"                 # NFS目录
 ```
 
-#### 步骤2：构建示例驱动 🟢
+#### 步骤2：构建示例驱动
 
 ```bash
 # 进入项目根目录
@@ -344,14 +321,13 @@ ls -lh out/driver_artifacts/example-driver/alpha-board/
 ```
 
 **预期输出**：
-```
-out/driver_artifacts/example-driver/alpha-board/
-├── example-driver.ko       # 驱动模块（~12KB）
-├── imx6ull-aes-example-driver.dtb  # 设备树（~1KB）
-└── build_info.txt          # 构建信息
-```
+::: dir-tree out/driver_artifacts/example-driver/alpha-board/
+- `example-driver.ko` — 驱动模块（~12KB）
+- `imx6ull-aes-example-driver.dtb` — 设备树（~1KB）
+- `build_info.txt` — 构建信息
+:::
 
-#### 步骤3：审查构建产物 🟡
+#### 步骤3：审查构建产物
 
 ```bash
 # 审查产物
@@ -364,7 +340,7 @@ out/driver_artifacts/example-driver/alpha-board/
 ✓ 所有产物审查通过，可以安全部署！
 ```
 
-#### 步骤4：部署驱动 🟢
+#### 步骤4：部署驱动
 
 ```bash
 # 部署到TFTP（交互式选择）
@@ -377,7 +353,7 @@ out/driver_artifacts/example-driver/alpha-board/
   --target=tftp
 ```
 
-#### 步骤5：验证设备树 🟢
+#### 步骤5：验证设备树
 
 ```bash
 # 查看设备树结构
@@ -396,7 +372,7 @@ out/driver_artifacts/example-driver/alpha-board/
 │     ✦ status = "okay"
 ```
 
-### 🎉 恭喜！
+### 恭喜！
 
 你已经完成了驱动的构建、审查、部署和验证流程！
 
@@ -406,17 +382,17 @@ out/driver_artifacts/example-driver/alpha-board/
 
 ### 按学习路径
 
-#### 🟢 新手路径（1-2天）
+#### 新手路径（1-2天）
 1. **本文档** - 了解系统概况
 2. **[工作流程文档](./workflow.md)** - 学习基本操作
 3. **[example_driver验证](../examples/example_driver.md)** - 实践验证
 
-#### 🟡 进阶路径（3-5天）
-1. **[架构设计文档](./architecture.md)** - 理解系统原理
+#### 进阶路径（3-5天）
+1. **[架构设计文档](./architecture/)** - 理解系统原理
 2. **[脚本参考文档](./overview.md)** - 深入了解各个脚本
 3. **设备树编译机制** - 理解编译原理
 
-#### 🔴 专家路径（按需查阅）
+#### 专家路径（按需查阅）
 1. **[最佳实践](./best_practices.md)** - 优化工作流程
 2. **[错误排查指南](./troubleshooting.md)** - 解决问题
 3. **源码** - 阅读脚本源码
@@ -426,7 +402,7 @@ out/driver_artifacts/example-driver/alpha-board/
 | 功能 | 文档 | 难度 |
 |-----|------|-----|
 | 构建驱动 | [workflow.md](./workflow.md#场景1从零创建新驱动) | 🟢 |
-| 编译设备树 | [architecture.md](./architecture.md#设备树编译系统) | 🟡 |
+| 编译设备树 | [architecture.md](./architecture/#设备树编译系统) | 🟡 |
 | 部署产物 | [workflow.md](./workflow.md#部署阶段) | 🟢 |
 | 审查产物 | [review_driver.md](./review_driver.md) | 🟡 |
 | 查看设备树 | [show_device_tree.sh.md](./show_device_tree.sh.md) | 🟢 |
@@ -443,7 +419,7 @@ out/driver_artifacts/example-driver/alpha-board/
    - 场景2：日常开发迭代
    - 场景3：调试和排查问题
 
-2. **[架构设计文档](./architecture.md)** - 深入理解系统设计
+2. **[架构设计文档](./architecture/)** - 深入理解系统设计
    - 整体架构设计
    - 脚本分工和职责
    - 配置系统设计

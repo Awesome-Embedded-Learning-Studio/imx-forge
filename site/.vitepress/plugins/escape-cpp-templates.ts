@@ -36,6 +36,8 @@ const VUE_COMPONENTS = new Set([
   'CodeLoc',
   'HexHeaderViewer',
   'MemLayoutBar',
+  'DirTree',
+  'Steps',
 ])
 
 function looksLikeCppTemplate(inner: string): boolean {

@@ -624,15 +624,24 @@ html[data-font-size='xxlarge'] { zoom: 1.16; }
    <div class="vp-code-fold"><details><summary/></details><代码/></div>,
    代码在 <details> 外,纯 CSS :has(details[open]) 控展开,零 JS、打印强制显示。 ── */
 
-/* ── Mermaid 图表(markdown-it 插件把 ```mermaid 改型为 .mermaid-diagram,客户端 npm mermaid 渲染)── */
+/* ── Mermaid 图表(markdown-it 插件把 ```mermaid 改型为 .mermaid-diagram;build 期
+   mermaid-prerender 预渲染成 SVG 内联,没预渲染的由客户端补)── */
 .mermaid-diagram {
-  margin: 1rem 0;
+  margin: 20px 0;
+  padding: 18px 14px 14px;
   overflow-x: auto;
   text-align: center;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+  /* 放大按钮绝对定位的参照 */
+  position: relative;
 }
 
 .mermaid-diagram svg {
-  max-width: 100%;
+  /* mermaid 给的 style="max-width: Npx" 是图的天然尺寸上限,保留;
+     小屏上容器比它窄时再收到 100%,viewBox 保比例 */
+  max-width: min(100%, var(--mermaid-natural, 100%));
   height: auto;
 }
 
@@ -641,6 +650,27 @@ html[data-font-size='xxlarge'] { zoom: 1.16; }
 .mermaid-diagram .edgeLabel {
   padding: 0.15em 0.35em;
   line-height: 1.45;
+}
+
+/* 节点框内边距:mermaid 按 label 高度画 rect,但 foreignObject 里多行 CJK 的实际
+   高度比它量的大,文字会压到下边框。给 .label 加内边距,rect 跟着撑开。 */
+.mermaid-diagram .nodeLabel {
+  padding: 6px 10px;
+}
+
+/* mermaid 给没有文字的边也留一个空 edgeLabel 占位,edgeLabelBackground 会把它涂成
+   白块浮在图角上。空标签整体隐藏。 */
+.mermaid-diagram .edgeLabel:has(.edgeLabel:empty),
+.mermaid-diagram .label:has(> foreignObject > div > span.edgeLabel:empty) {
+  display: none;
+}
+.mermaid-diagram .node rect,
+.mermaid-diagram .node circle,
+.mermaid-diagram .node polygon {
+  stroke-width: 1.5px;
+}
+.mermaid-diagram .edgePath path {
+  stroke-width: 1.5px;
 }
 
 .mermaid-diagram foreignObject {

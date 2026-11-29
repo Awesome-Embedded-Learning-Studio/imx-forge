@@ -18,12 +18,11 @@
 
 ### 依赖关系
 
-```
-driver_buildlib.sh
-    ├─ third_party/linux-*/ (内核源码)
-    ├─ out/*/linux (内核输出目录)
-    └─ arm-none-linux-gnueabihf-gcc (交叉编译工具链)
-```
+::: dir-tree driver_buildlib.sh
+- `third_party/linux-*/` — 内核源码
+- `out/*/linux` — 内核输出目录
+- `arm-none-linux-gnueabihf-gcc` — 交叉编译工具链
+:::
 
 ## 配置说明
 
@@ -261,31 +260,30 @@ driver_build "example-driver" "alpha-board" "deep_clean" ""
 
 ## 目录结构
 
-```
-PROJECT_ROOT/
-├── driver/
-│   ├── example-driver/
-│   │   └── alpha-board/
-│   │       ├── Makefile
-│   │       ├── driver.c
-│   │       └── driver.dts
-│   └── device_tree/
-│       └── alpha-board/
-│           └── example-driver/
-│               └── overlay.dts
-├── out/
-│   └── driver_artifacts/
-│       └── example-driver/
-│           └── alpha-board/
-│               ├── driver.ko
-│               ├── driver.dtb
-│               └── build_info.txt
-├── scripts/
-│   └── lib/
-│       └── driver_buildlib.sh
-└── third_party/
-    └── linux_mainline/
-```
+::: dir-tree PROJECT_ROOT/
+- `driver/`
+  - `example-driver/`
+    - `alpha-board/`
+      - `Makefile`
+      - `driver.c`
+      - `driver.dts`
+  - `device_tree/`
+    - `alpha-board/`
+      - `example-driver/`
+        - `overlay.dts`
+- `out/`
+  - `driver_artifacts/`
+    - `example-driver/`
+      - `alpha-board/`
+        - `driver.ko`
+        - `driver.dtb`
+        - `build_info.txt`
+- `scripts/`
+  - `lib/`
+    - `driver_buildlib.sh`
+- `third_party/`
+  - `linux_mainline/`
+:::
 
 ## 故障排除
 

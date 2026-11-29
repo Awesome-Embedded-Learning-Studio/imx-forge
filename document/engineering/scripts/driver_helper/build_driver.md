@@ -55,7 +55,7 @@
 ```
 
 输出示例：
-```
+```text
 ========================================
 可用驱动列表
 ========================================
@@ -118,20 +118,18 @@
 
 构建成功后，产物将存放在：
 
-```
-out/driver_artifacts/<驱动>/<板卡>/
-├── <驱动名>.ko              # 编译后的内核模块
-├── <设备树>.dtb             # 编译后的设备树
-└── build_info.txt           # 构建信息文件
-```
+::: dir-tree out/driver_artifacts/<驱动>/<板卡>/
+- `<驱动名>.ko` — 编译后的内核模块
+- `<设备树>.dtb` — 编译后的设备树
+- `build_info.txt` — 构建信息文件
+:::
 
 示例：
-```
-out/driver_artifacts/example-driver/alpha-board/
-├── example-driver.ko
-├── imx6ull-aes-example-driver.dtb
-└── build_info.txt
-```
+::: dir-tree out/driver_artifacts/example-driver/alpha-board/
+- `example-driver.ko`
+- `imx6ull-aes-example-driver.dtb`
+- `build_info.txt`
+:::
 
 ## 构建信息
 

@@ -63,13 +63,12 @@ rootfs/overlay/
 
 **预期的组织方式**：
 
-```
-rootfs/overlay/
-├── rootfs/       # 基础 overlay（通用配置）
-├── qt6/          # Qt6 环境 overlay
-├── dev/          # 开发环境 overlay
-└── prod/         # 生产环境 overlay
-```
+::: dir-tree rootfs/overlay/
+- `rootfs/` — 基础 overlay（通用配置）
+- `qt6/` — Qt6 环境 overlay
+- `dev/` — 开发环境 overlay
+- `prod/` — 生产环境 overlay
+:::
 
 每个 overlay 子目录都模拟 rootfs 的结构，合并时会覆盖对应路径的文件。
 
@@ -452,34 +451,32 @@ EOF
 
 **开发环境 overlay** (`rootfs/overlay/dev/`)：
 
-```
-dev/
-├── etc/
-│   ├── network/interfaces      # 静态 IP，方便调试
-│   ├── inittab                 # 启用调试 shell
-│   └── profile.d/
-│       └── dev-env.sh          # 开发环境变量
-├── usr/
-│   └── bin/
-│       ├── dev-debug.sh        # 调试脚本
-│       └── strace              # 动态链接库
-└── root/
-    └── .ssh/authorized_keys    # SSH 公钥
-```
+::: dir-tree dev/
+- `etc/`
+  - `network/interfaces` — 静态 IP，方便调试
+  - `inittab` — 启用调试 shell
+  - `profile.d/`
+    - `dev-env.sh` — 开发环境变量
+- `usr/`
+  - `bin/`
+    - `dev-debug.sh` — 调试脚本
+    - `strace` — 动态链接库
+- `root/`
+  - `.ssh/authorized_keys` — SSH 公钥
+:::
 
 **生产环境 overlay** (`rootfs/overlay/prod/`)：
 
-```
-prod/
-├── etc/
-│   ├── network/interfaces      # DHCP，自动获取 IP
-│   ├── inittab                 # 禁用调试 shell
-│   └── profile.d/
-│       └── prod-env.sh         # 生产环境变量
-└── usr/
-    └── bin/
-        └── health-check.sh     # 健康检查脚本
-```
+::: dir-tree prod/
+- `etc/`
+  - `network/interfaces` — DHCP，自动获取 IP
+  - `inittab` — 禁用调试 shell
+  - `profile.d/`
+    - `prod-env.sh` — 生产环境变量
+- `usr/`
+  - `bin/`
+    - `health-check.sh` — 健康检查脚本
+:::
 
 部署时选择对应的 overlay：
 
@@ -499,20 +496,19 @@ prod/
 
 **Qt6 overlay** (`rootfs/overlay/qt6/`)：
 
-```
-qt6/
-├── etc/
-│   └── profile.d/
-│       └── qt6-env.sh          # Qt6 环境变量
-├── usr/
-│   └── lib/
-│       └── qt6/                # Qt6 库文件
-└── opt/
-    └── my-qt-app/              # Qt6 应用程序
-        ├── bin/
-        ├── lib/
-        └── resources/
-```
+::: dir-tree qt6/
+- `etc/`
+  - `profile.d/`
+    - `qt6-env.sh` — Qt6 环境变量
+- `usr/`
+  - `lib/`
+    - `qt6/` — Qt6 库文件
+- `opt/`
+  - `my-qt-app/` — Qt6 应用程序
+    - `bin/`
+    - `lib/`
+    - `resources/`
+:::
 
 **Qt6 环境变量脚本**：
 

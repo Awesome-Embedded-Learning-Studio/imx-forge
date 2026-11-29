@@ -1,0 +1,14 @@
+diff --git a/package/qt6/qt6shadertools/qt6shadertools.mk b/package/qt6/qt6shadertools/qt6shadertools.mk
+index 660dc5a7..2f15d65c 100644
+--- a/package/qt6/qt6shadertools/qt6shadertools.mk
++++ b/package/qt6/qt6shadertools/qt6shadertools.mk
+@@ -28,7 +28,8 @@ QT6SHADERTOOLS_LICENSE_FILES = \
+ QT6SHADERTOOLS_CONF_OPTS = \
+ 	-DBUILD_WITH_PCH=OFF \
+ 	-DQT_BUILD_EXAMPLES=OFF \
+-	-DQT_BUILD_TESTS=OFF
++	-DQT_BUILD_TESTS=OFF \
++	-DQT_HOST_PATH=$(HOST_DIR)
+ 
+ QT6SHADERTOOLS_DEPENDENCIES = \
+ 	host-pkgconf \

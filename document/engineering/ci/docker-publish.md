@@ -1,4 +1,4 @@
-<PageHeader icon="🐳" title="Docker 镜像发布" description="IMX-Forge Docker 镜像发布流程，v1.0.0 是首个轻量可用版本" />
+<PageHeader title="Docker 镜像发布" description="IMX-Forge Docker 镜像发布流程，v1.0.0 是首个轻量可用版本" />
 
 ## 概述
 
@@ -21,11 +21,11 @@ IMX-Forge 会为正式 release 提供**预构建的 Docker 镜像**，用户无�
 ### 开发者工作流
 
 <StepFlow>
-  <StepItem icon="💻" title="开发完成" description="推送到 main 分支" />
-  <StepItem icon="⚡" title="CI 验证" description="等待 CI 测试通过" />
-  <StepItem icon="🐳" title="构建 preview" description="手动触发 preview 镜像" />
-  <StepItem icon="🧪" title="本地测试" description="拉取 preview 验证" />
-  <StepItem icon="✅" title="构建 latest" description="手动触发 latest 镜像" />
+  <StepItem title="开发完成" description="推送到 main 分支" />
+  <StepItem title="CI 验证" description="等待 CI 测试通过" />
+  <StepItem title="构建 preview" description="手动触发 preview 镜像" />
+  <StepItem title="本地测试" description="拉取 preview 验证" />
+  <StepItem title="构建 latest" description="手动触发 latest 镜像" />
   <StepItem icon="🏷️" title="正式发布" description="创建版本 tag" />
 </StepFlow>
 

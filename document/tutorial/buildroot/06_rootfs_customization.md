@@ -58,11 +58,10 @@ BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_imxforge_PATH)/post-build.sh"
 
 但结构是完整的，等你哪天要往板子上塞一个自己的应用脚本，直接放进 `rootfs/buildroot/overlay/` 里对应的路径就行。比如你想加一个 `/usr/bin/myapp` 和一个 `/etc/myapp.conf`，就在 overlay 里这么摆：
 
-```
-rootfs/buildroot/overlay/
-├── usr/bin/myapp        # 构建时会被 rsync 到 target/usr/bin/myapp
-└── etc/myapp.conf       # 同理，叠到 target/etc/myapp.conf
-```
+::: dir-tree rootfs/buildroot/overlay/
+- `usr/bin/myapp` — 构建时会被 rsync 到 target/usr/bin/myapp
+- `etc/myapp.conf` — 同理，叠到 target/etc/myapp.conf
+:::
 
 overlay 不挑文件类型，可执行文件、配置、库都行，连权限和软链都会被 rsync `-a` 原样保留。有一类东西不建议塞 overlay——那些需要"生成逻辑"的内容，比如要根据构建参数决定写什么、要从网上下载的文件。这些活儿交给下一板斧的 post-build 脚本，overlay 只管搬静态文件。这也正是为什么我们的 overlay 暂时空着：剩下的脏活累活，全都被 post-build 脚本包圆了。
 

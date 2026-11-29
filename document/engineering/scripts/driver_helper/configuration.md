@@ -120,12 +120,11 @@ NFS_DIR="rootfs/nfs"
 ```
 
 **目录结构要求**：
-```
-NFS_DIR/
-├── lib/
-│   └── modules/        # 驱动模块 (.ko)
-└── boot/               # 设备树文件 (.dtb)
-```
+::: dir-tree NFS_DIR/
+- `lib/`
+  - `modules/` — 驱动模块 (.ko)
+- `boot/` — 设备树文件 (.dtb)
+:::
 
 **注意事项**：
 - 相对路径相对于项目根目录

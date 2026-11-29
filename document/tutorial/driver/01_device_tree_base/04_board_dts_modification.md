@@ -329,7 +329,7 @@ rmmod device_tree_try_03_driver
 
 - 上一篇：[03. 从硬编码到设备树驱动](03_device_tree_driver.md)，驱动怎么按路径找到咱们这章加的节点、把 reg 一组组映射成虚拟地址
 - 下一篇：[05. 毕业项目](05_complete_practice.md)，从接近空白的 dts 起步，加节点、写驱动、部署点灯整条链路独立走一遍，走通才算毕业
-- 跨卷参考：外设怎么配、换板子怎么移植，查[设备树配置指南](../../../engineering/modules/DEVICE_TREE_GUIDE.md)；本章构建库的内部实现，见 [driver_buildlib.sh 脚本文档](../../../engineering/scripts/lib/driver_buildlib.sh.md)
+- 跨卷参考：外设怎么配、换板子怎么移植，查[设备树配置指南](../../../engineering/modules/device-tree-guide/)；本章构建库的内部实现，见 [driver_buildlib.sh 脚本文档](../../../engineering/scripts/lib/driver_buildlib.sh.md)
 
 ::: details 深读：编译与加载链路的深处
 两阶段编译里内核 Makefile 是怎么组织 dtbs 目标的，dtc 内部还有哪些检查与告警，U-Boot 的 bootm 在把 dtb 交给内核前做了哪些修整，内核又怎么把一张扁平的 dtb 展开成 `/proc/device-tree` 里能逐节点查看的树，这些机制内容本卷不展开，咱们留给后续的深读专题。

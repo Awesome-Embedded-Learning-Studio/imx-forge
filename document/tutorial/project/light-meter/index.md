@@ -33,19 +33,18 @@ title: 照度护眼摆件 light-meter
 
 `examples/light-meter/` 的文件树,每个文件对应本系列某一章:
 
-```
-light-meter/
-├── CMakeLists.txt          # C++23/Qt6 配置 + USE_REAL_SENSOR 开关(07 章拆)
-├── main.cpp                # 10 行 trivial 入口(工厂分支不在这,在 mainwindow.cpp)
-├── sensor/
-│   ├── sensor.h            # 抽象 Sensor 契约(03 章,字段名 luxury 是个拼写 wart，问就是手滑写错了懒得改，逃)
-│   ├── mocked/             # Mock 后端 + custom-deleter pImpl(04 章)
-│   └── ap3216c/            # 真机 POSIX 客户端(09 章)
-├── mainwindow.{h,cpp}      # 三态状态机 + 工厂分支 + 定时器 + CSV/OOM(05 章)
-└── ui/
-    ├── chart_view.{h,cpp}      # 自绘折线 + 真环形缓冲(06 章)
-    └── breathing_overlay.{h,cpp}  # 息屏遮罩 + 跨平台陷阱(06 章)
-```
+::: dir-tree light-meter/
+- `CMakeLists.txt` — C++23/Qt6 配置 + USE_REAL_SENSOR 开关(07 章拆)
+- `main.cpp` — 10 行 trivial 入口(工厂分支不在这,在 mainwindow.cpp)
+- `sensor/`
+  - `sensor.h` — 抽象 Sensor 契约(03 章,字段名 luxury 是个拼写 wart，问就是手滑写错了懒得改，逃)
+  - `mocked/` — Mock 后端 + custom-deleter pImpl(04 章)
+  - `ap3216c/` — 真机 POSIX 客户端(09 章)
+- `mainwindow.{h,cpp}` — 三态状态机 + 工厂分支 + 定时器 + CSV/OOM(05 章)
+- `ui/`
+  - `chart_view.{h,cpp}` — 自绘折线 + 真环形缓冲(06 章)
+  - `breathing_overlay.{h,cpp}` — 息屏遮罩 + 跨平台陷阱(06 章)
+:::
 
 有一点要先给你提个醒,README.md 只覆盖 Mock 阶段,它明确写"本阶段为 Mock 不接真硬件",目录树里都省略了 `ap3216c/`。`USE_REAL_SENSOR` 这个开关的存在得从 `CMakeLists.txt` 里发现,这是 README 留给你的一个小坑,第 07 章会把它填上。
 

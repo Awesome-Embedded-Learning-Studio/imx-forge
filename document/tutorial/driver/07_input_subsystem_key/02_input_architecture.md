@@ -207,15 +207,14 @@ static void input_key_remove(struct platform_device *pdev)
 
 如果你想深入研究 Input 子系统的实现，主要源码文件在：
 
-```
-drivers/input/
-├── input.c           # Input Core
-├── evdev.c           # evdev Handler
-├── keyboard/         # kbd Handler
-├── mouse/            # mousedev Handler
-├── joystick/         # joydev Handler
-└── misc/             # 其他 Handler
-```
+::: dir-tree drivers/input/
+- `input.c` — Input Core
+- `evdev.c` — evdev Handler
+- `keyboard/` — kbd Handler
+- `mouse/` — mousedev Handler
+- `joystick/` — joydev Handler
+- `misc/` — 其他 Handler
+:::
 
 头文件在 `include/linux/input.h` 和 `include/uapi/linux/input-event-codes.h`。
 

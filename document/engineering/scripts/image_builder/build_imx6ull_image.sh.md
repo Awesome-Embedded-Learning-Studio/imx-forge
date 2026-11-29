@@ -135,22 +135,21 @@ DEFAULT_BOOT_MEDIA=sd DEFAULT_DEVICE_TREE=imx6ull-aes ./scripts/image_builder/bu
 
 ## 输入目录结构
 
-```
-out/release-latest/
-├── uboot/
-│   └── u-boot-dtb.imx              # U-Boot 镜像
-├── linux/arch/arm/boot/
-│   ├── zImage                      # 内核镜像
-│   └── dts/nxp/imx/
-│       └── imx6ull-aes.dtb         # 设备树
-├── rootfs/                         # Rootfs 目录
-│   ├── bin/busybox
-│   └── ...
-└── images/                         # 输出目录（自动创建）
-    ├── imx6ull-aes-emmc.img
-    ├── imx6ull-aes-emmc.img.manifest
-    └── imx6ull-aes-emmc.img.sha256
-```
+::: dir-tree out/release-latest/
+- `uboot/`
+  - `u-boot-dtb.imx` — U-Boot 镜像
+- `linux/arch/arm/boot/`
+  - `zImage` — 内核镜像
+  - `dts/nxp/imx/`
+    - `imx6ull-aes.dtb` — 设备树
+- `rootfs/` — Rootfs 目录
+  - `bin/busybox`
+  - `...`
+- `images/` — 输出目录（自动创建）
+  - `imx6ull-aes-emmc.img`
+  - `imx6ull-aes-emmc.img.manifest`
+  - `imx6ull-aes-emmc.img.sha256`
+:::
 
 ## 输出产物
 

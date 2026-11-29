@@ -324,7 +324,7 @@ chosen {
 
 最大的一块是 `&iomuxc`，几十个 `pinctrl_xxx` 组，每组一个 `fsl,pins` 列表，左边宏写引脚复用，右边十六进制写电气参数。这是引脚复用的地盘，[引脚复用教程](../02_pinctrl_gpio/index.md)整章讲它，您在这里只要认得出 `pinctrl-0 = <&pinctrl_uart1>` 引用的是 `&iomuxc` 下面哪个组就行。
 
-到这里收个尾。您现在再打开 `imx6ull-aes.dtsi`，应该没有一行您叫不出语法名目。属性值的语义拿不准，去[设备树配置指南](../../../engineering/modules/DEVICE_TREE_GUIDE.md)按外设查，它是本仓的参考手册，LCD、网络、存储的配方都在里面。
+到这里收个尾。您现在再打开 `imx6ull-aes.dtsi`，应该没有一行您叫不出语法名目。属性值的语义拿不准，去[设备树配置指南](../../../engineering/modules/device-tree-guide/)按外设查，它是本仓的参考手册，LCD、网络、存储的配方都在里面。
 
 ## 常见卡点
 

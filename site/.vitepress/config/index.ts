@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 import type { DefaultTheme } from 'vitepress'
 import { buildSidebar } from './sidebar'
 import { resolvePlugins } from '../plugins'
+import { mermaidPrerender } from '../plugins/mermaid-prerender'
 import { articleCodeThemes } from './article-code-theme'
 import { getBuildInfo } from './build-info'
 import type { ProjectConfig } from './schema'
@@ -153,6 +154,12 @@ export default defineConfig({
   sitemap: {
     hostname: 'https://awesome-embedded-learning-studio.github.io/imx-forge/',
     transformItems: (items) => items.filter((item) => item.url !== '404'),
+  },
+
+  // 所有 HTML 写完后,起 headless Chrome 把 ```mermaid 预渲染成 SVG 内联(首屏即有图)。
+  // 没 Chrome / puppeteer 时打 warning 跳过,客户端照常渲染;MERMAID_PRERENDER=0 可关。
+  async buildEnd(siteConfig) {
+    if (projectConfig.plugins.mermaid) await mermaidPrerender(siteConfig)
   },
 
   vue: {

@@ -6,7 +6,7 @@
 >
 > **预计时间**：15-20分钟
 
-## 📋 什么是 example-driver？
+## 什么是 example-driver？
 
 `example-driver` 是一个**虚拟驱动**，专门用于验证驱动开发基建系统是否正常工作。它不实际驱动任何硬件，而是：
 
@@ -22,7 +22,7 @@
 - 🚀 **快速验证** - 5分钟内完成完整验证流程
 - 📚 **教学友好** - 包含详细注释和说明
 
-## 🚀 快速验证流程
+## 快速验证流程
 
 ### 第一步：编译驱动
 
@@ -35,15 +35,15 @@ cd /home/charliechen/imx-forge
 
 # 预期输出：
 # ========================================
-# 🔨 构建驱动: example-driver/alpha-board
+# 构建驱动: example-driver/alpha-board
 # 内核: mainline
 # ========================================
 # 编译驱动模块...
-# ✓ 编译完成 (1 个模块)
+# 编译完成 (1 个模块)
 # 编译设备树...
-# ✓ 编译完成 (1 个设备树)
+# 编译完成 (1 个设备树)
 # ========================================
-# ✓ 构建完成: /home/charliechen/imx-forge/out/driver_artifacts/example-driver/alpha-board
+# 构建完成: /home/charliechen/imx-forge/out/driver_artifacts/example-driver/alpha-board
 # ========================================
 ```
 
@@ -185,7 +185,7 @@ dmesg | tail -5
 # [12347.123] ========================
 ```
 
-## ✅ 完整验证命令清单
+## 完整验证命令清单
 
 ### 开发机器上执行
 
@@ -232,7 +232,7 @@ lsmod | grep fake
 # (应该无输出)
 ```
 
-## 🎯 成功标志清单
+## 成功标志清单
 
 完整的验证成功应该包含以下所有标志：
 
@@ -262,7 +262,7 @@ lsmod | grep fake
 - [ ] `dmesg` 显示驱动退出日志
 - [ ] `lsmod` 确认模块已移除
 
-## ⚠️ 常见错误和排查方法
+## 常见错误和排查方法
 
 ### 错误1：编译失败
 
@@ -422,7 +422,7 @@ lsmod | grep fake
 - 理解example-driver是虚拟驱动，不创建设备节点
 - 使用 `dmesg` 和 `lsmod` 来验证驱动功能
 
-## 🔍 调试技巧
+## 调试技巧
 
 ### 1. 详细日志模式
 
@@ -474,7 +474,7 @@ modprobe --show-depends fake_driver.ko
 nm fake_driver.ko | grep U
 ```
 
-## 📚 进阶测试
+## 进阶测试
 
 ### 测试1：多实例加载
 
@@ -521,7 +521,7 @@ time rmmod fake_driver
 # 预期：每次操作应该在毫秒级完成
 ```
 
-## 🎓 学习要点
+## 学习要点
 
 通过验证example-driver，你应该掌握：
 
@@ -532,7 +532,7 @@ time rmmod fake_driver
 5. ✅ **日志分析** - 通过dmesg分析驱动行为
 6. ✅ **问题排查** - 基本的错误诊断和解决能力
 
-## 🔗 相关文档
+## 相关文档
 
 - **[系统总览](../driver_helper/overview.md)** - 了解整个基建系统
 - **[工作流程](../driver_helper/workflow.md)** - 学习完整的开发流程
@@ -540,7 +540,7 @@ time rmmod fake_driver
 - **[构建脚本详解](../driver_helper/build_driver.md)** - build_driver.sh详解
 - **[部署脚本详解](../driver_helper/deploy_driver.md)** - deploy_driver.sh详解
 
-## 📞 获取帮助
+## 获取帮助
 
 如果遇到问题：
 

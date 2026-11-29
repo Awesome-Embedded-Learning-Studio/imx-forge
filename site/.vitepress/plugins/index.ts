@@ -5,6 +5,8 @@ import { kbdPlugin } from './kbd-plugin'
 import { languageAliasPlugin } from './language-aliases'
 import { codeFoldPlugin } from './code-fold-plugin'
 import { codeLocPlugin } from './code-loc-plugin'
+import { dirTreePlugin } from './dir-tree-plugin'
+import { stepsPlugin } from './steps-plugin'
 import { mermaidPlugin } from './mermaid-plugin'
 
 export function resolvePlugins(md: MarkdownIt, config: ProjectConfig): void {
@@ -24,6 +26,15 @@ export function resolvePlugins(md: MarkdownIt, config: ProjectConfig): void {
   // 只新增容器 token,不动 fence 渲染链,与 code-fold/mermaid 互不干扰。
   if (config.plugins.codeLoc) {
     md.use(codeLocPlugin)
+  }
+  // DirTree 目录树:解析 ::: dir-tree 容器,把内部列表包进 <DirTree>(路径 + 说明)。
+  // 与 code-loc 同款容器机制,挂在 fence 之后,不动 fence 渲染链。
+  if (config.plugins.dirTree) {
+    md.use(dirTreePlugin)
+  }
+  // Steps 步骤条:解析 ::: steps 容器,把「标题 | 说明 | 标记」列表画成横向步骤条。
+  if (config.plugins.steps) {
+    md.use(stepsPlugin)
   }
   // Mermaid:用 core ruler 把 ```mermaid fence 改型为 mermaid_diagram(交给客户端 CDN 渲染)。
   // 与 code-fold 无注册顺序要求:mermaid 在 core 阶段(渲染前)就把 token 类型改掉,

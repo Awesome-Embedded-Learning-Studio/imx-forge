@@ -5,7 +5,7 @@ title: 开发指南
 <PageHeader icon="🛠️" title="开发指南" description="开发 IMX-Forge 相关的工具和指南" />
 
 <ChapterNav variant="sub">
-  <ChapterLink href="ENVIRONMENT_SETUP.md" variant="sub">环境搭建 —— 开发环境配置</ChapterLink>
+  <ChapterLink href="environment-setup/" variant="sub">环境搭建 —— 依赖、工具链、调试环境</ChapterLink>
 </ChapterNav>
 
 ::: info 开发环境要求

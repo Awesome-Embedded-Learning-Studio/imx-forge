@@ -8,14 +8,14 @@
 
 ## 设计原则
 
-### 🎯 核心设计理念
+### 核心设计理念
 
 1. **单一职责**：每个函数只负责一个具体功能
 2. **配置驱动**：通过配置文件控制行为，避免硬编码
 3. **错误处理**：详细的错误检查和友好的错误信息
 4. **日志记录**：统一的日志接口和调试支持
 
-### 📦 库的特点
+### 库的特点
 
 - ✅ **可复用**：被多个脚本调用
 - ✅ **可测试**：函数独立，易于单元测试
@@ -83,20 +83,20 @@ driver_build "example-driver" "alpha-board" "clean" ""
 ```
 
 **实现流程**：
-```
-driver_build()
-  ├── 检查驱动目录存在
-  ├── 根据action分发
-  │   ├── build)
-  │   │   ├── ensure_kernel_configured()
-  │   │   ├── check_kernel_built()
-  │   │   ├── build_driver_module()
-  │   │   ├── build_device_tree()
-  │   │   └── generate_build_info()
-  │   └── clean)
-  │       ├── clean_driver_artifacts()
-  │       └── make clean
-  └── 返回结果
+
+```mermaid
+flowchart TD
+    A(["driver_build()"]) --> B["检查驱动目录存在"]
+    B --> C{"action 是?"}
+    C -- build --> D["ensure_kernel_configured()"]
+    D --> E["check_kernel_built()"]
+    E --> F["build_driver_module()"]
+    F --> G["build_device_tree()"]
+    G --> H["generate_build_info()"]
+    C -- clean --> I["clean_driver_artifacts()"]
+    I --> J["make clean"]
+    H --> R(["返回结果"])
+    J --> R
 ```
 
 ### 2. ensure_kernel_configured()
@@ -412,12 +412,12 @@ driver_build "driver" "board" "build" "custom-kernel"
 ### 1. 错误处理
 
 ```bash
-# ❌ 不好的做法
+# 不好的做法
 my_function() {
     some_command
 }
 
-# ✅ 好的做法
+# 好的做法
 my_function() {
     if ! some_command; then
         log_error "命令执行失败"
@@ -429,10 +429,10 @@ my_function() {
 ### 2. 日志记录
 
 ```bash
-# ❌ 不好的做法
+# 不好的做法
 echo "building driver"
 
-# ✅ 好的做法
+# 好的做法
 log_info "构建驱动: $driver_name"
 log_debug "驱动目录: $driver_dir"
 ```
@@ -440,12 +440,12 @@ log_debug "驱动目录: $driver_dir"
 ### 3. 参数验证
 
 ```bash
-# ❌ 不好的做法
+# 不好的做法
 my_function() {
     cd "$1"
 }
 
-# ✅ 好的做法
+# 好的做法
 my_function() {
     local dir="$1"
     if [[ ! -d "$dir" ]]; then
@@ -511,7 +511,7 @@ DEBUG=1 ./scripts/driver_helper/build_driver.sh driver
 ## 相关文档
 
 - **[系统总览](../driver_helper/overview.md)** - 系统概况
-- **[架构设计](../driver_helper/architecture.md)** - 架构原理
+- **[架构设计](../driver_helper/architecture/)** - 架构原理
 - **[工作流程](../driver_helper/workflow.md)** - 使用指南
 
 ---

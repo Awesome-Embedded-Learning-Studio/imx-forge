@@ -17,6 +17,8 @@ import StepFlow from './components/StepFlow.vue'
 import StepItem from './components/StepItem.vue'
 import InfoCard from './components/InfoCard.vue'
 import CodeLoc from './components/CodeLoc.vue'
+import DirTree from './components/DirTree.vue'
+import Steps from './components/Steps.vue'
 import HexHeaderViewer from './components/HexHeaderViewer.vue'
 import MemLayoutBar from './components/MemLayoutBar.vue'
 import RoadMap from './components/RoadMap.vue'
@@ -124,6 +126,8 @@ export default {
     app.component('StepItem', StepItem)
     app.component('InfoCard', InfoCard)
     app.component('CodeLoc', CodeLoc)
+    app.component('DirTree', DirTree)
+    app.component('Steps', Steps)
     app.component('HexHeaderViewer', HexHeaderViewer)
     app.component('MemLayoutBar', MemLayoutBar)
     app.component('RoadMap', RoadMap)
