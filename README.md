@@ -1,21 +1,9 @@
 
-> **2026-09 起，内核全面切到上游主线：NXP linux-imx 内核轨正式退役。**
-> 笔者在这里！！！需要提示的是 imx-forge正在进行深度的教程二次优化，还请谨慎参考，预计大致到国庆后完成大部分文档的维护
->
-> 仓库不再构建、不再维护 linux-imx 内核，所有脚本与教程统一收敛到主线内核（mainline Linux，当前 `v7.2.9`，真板实测启动）。文档里涉及 imx 内核的地方只留参考引用（NXP 官方仓库链接与 git 历史）；照着旧教程操作时，内核路径一律以 `third_party/linux_mainline` + `out/linux` 为准。U-Boot 同样已收敛到上游主线（`third_party/uboot-mainline`，pin v2026.10）。
-
 <div align="center">
 
-```
-██╗███╗   ███╗██╗  ██╗      ███████╗ ██████╗ ██████╗  ██████╗ ███████╗
-██║████╗ ████║╚██╗██╔╝      ██╔════╝██╔═══██╗██╔══██╗██╔════╝ ██╔════╝
-██║██╔████╔██║ ╚███╔╝ █████╗█████╗  ██║   ██║██████╔╝██║  ███╗█████╗
-██║██║╚██╔╝██║ ██╔██╗ ╚════╝██╔══╝  ██║   ██║██╔══██╗██║   ██║██╔══╝
-██║██║ ╚═╝ ██║██╔╝ ██╗      ██║     ╚██████╔╝██║  ██║╚██████╔╝███████╗
-╚═╝╚═╝     ╚═╝╚═╝  ╚═╝      ╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝
-```
+<img src="assets/README/imx-forge-banner.png" alt="IMX-FORGE — i.MX6ULL 嵌入式 Linux 开发工坊，钢蓝电路板与橙色锻造火光芯片横幅" width="100%">
 
-**面向 NXP i.MX6ULL 的嵌入式 Linux 开发工坊 —— 从工具链到驱动的完整学习路径**
+**一个正在持续演进和维护的NXP imx6ull的学习仓库！**
 
 [![CI](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/actions/workflows/ci-build.yml/badge.svg)](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/actions/workflows/ci-build.yml)
 [![Tag](https://img.shields.io/github/v/tag/Awesome-Embedded-Learning-Studio/imx-forge?sort=semver&style=flat-square&label=Tag&color=blue)](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/tags)
@@ -30,7 +18,7 @@
 
 ---
 
-## 💬 技术交流
+## 💬 有问题？这里请
 
 <div align="center">
 
@@ -46,18 +34,27 @@
 
 ---
 
-## ✨ 为什么选择 IMX-Forge？
+## ✨ 这啥玩意 / Man, What's this
 
-- 🐳 **开箱即用的开发环境** — 预装 ARM GNU Toolchain 15.2.rel1 的 Docker 镜像，5 分钟就绪，无需配置工具链 PATH；WSL2 深度友好（Mirrored 网络 + USB 直通）。
-- 🔧 **主线内核单轨** — 直接基于 Mainline `7.2.9` 构建（linux-imx vendor 轨已移除），真板实测启动。
-- 📚 **完整的 0→1 学习路径** — 工具链 → U-Boot → 内核 → Rootfs → 驱动 → 实战，每步都有文档与示例，不再是"略去一万字"的坑人教程。
-- ✅ **CI/CD 全覆盖** — 每次提交自动验证 U-Boot、Linux 内核与 rootfs 构建，ccache 加速。
+这是 AELS 的，面向nxp i.mx6ull的嵌入式Linux学习仓库。目前，参照的开发板是正点原子的imx6ull开发板！
 
-🌐 **在线阅读**：https://awesome-embedded-learning-studio.github.io/imx-forge/
+### 🔧 有啥呢这里 / Any Interesting Features
+
+- 🐳 **开箱即用的开发环境**：环境配置永远是一座大山，所以我们提供Docker来让您少踩坑~；以及教程支持WSL环境的开发，再也不用安装VMWare来回切换自己的开发环境了~
+- 🐧 **最新的内核支持**：是的，目前我们正在使用的是几乎最新的内核版本！因为我们时不时会更新一下，这里的话就麻烦您前往 `third_party/linux_mainline` 看一下对应的commit~
+- 📚 **持续完善的路线**：嵌入式的学习我们也在探索，我们尝试覆盖从工具链与环境配置，uboot到Kernel，再到根文件系统常识，再到驱动，最后尝试做一些小玩具。。。我们仍然再努力！
+
+看起来还行？点击一下下面的图片呢？
+
+<p align="center">
+  <a href="https://awesome-embedded-learning-studio.github.io/imx-forge/">
+    <img src="assets/README/home.png" alt="在线文档站首页预览 · 点击进入" width="860">
+  </a>
+</p>
 
 ---
 
-## 🚀 快速开始
+## 🚀 启动启动 / Bootstrap from Here
 
 ```bash
 git clone --recurse-submodules https://github.com/Awesome-Embedded-Learning-Studio/imx-forge.git
@@ -86,42 +83,31 @@ docker run -it --rm -v $(pwd):/workspace ghcr.io/awesome-embedded-learning-studi
 
 </details>
 
-> v1.0.0 的 SD 卡启动与 UUU + UMS eMMC 启动流程，已由仓库主作者 CharlieChen114514 在正点原子阿尔法 i.MX6ULL 开发板上完成实验验证。
+不是自己想要的？或者感觉有点发懵？看看下面的**详细配置**！
 
-📖 **详细配置**：[QUICK_START.md](document/QUICK_START.md) · [Docker 指南](docker/README.md) · [WSL2 教程](document/tutorial/start/06_docker_basics.md#wsl2-安装)
-
----
-
-## 📖 学习路径
-
-| 阶段 | 主题 | 内容 | 状态 |
-|------|------|------|------|
-| 🌱 | [Linux 基础预备营](document/tutorial/linux-basics) | 35 章 Ubuntu 实用教程，补齐嵌入式必备功课 | ✅ 新增 |
-| 0️⃣ | [Docker 基础](document/tutorial/start/06_docker_basics.md) | Docker 基础知识与 IMX-Forge 开发指南 | ✅ |
-| 🛠️ | [开发工作流](document/tutorial/workflow) | WSL2、clangd 交叉索引、VSCode tasks 模板 | ✅ |
-| 1️⃣ | [工具链](document/tutorial/start) | ARM GNU Toolchain 15.2 安装与配置 | ✅ |
-| 2️⃣ | [U-Boot](document/tutorial/uboot) | U-Boot 原理、编译、移植、Logo 定制 | ✅ |
-| 3️⃣ | [内核开发](document/tutorial/kernel) | 设备树、内核配置、驱动开发、网络启动 | ✅ |
-| 4️⃣ | [Rootfs](document/tutorial/rootfs) | BusyBox、inittab、NFS 挂载、应用集成 | ✅ |
-| 🏗️ | [Buildroot 构建](document/tutorial/buildroot) | 现行 rootfs 方案：br2-external、自定义包、Qt6 集成 | ✅ |
-| 5️⃣ | [驱动开发](document/tutorial/driver) | 字符设备、设备树、pinctrl/gpio、platform、input 子系统 | ✅ 持续扩展 |
-| 🖥️ | [QEMU 板级模拟](document/tutorial/emu) | 没有板子也能跑：外设模型 + e2e 断言体检 | ✅ 新增 |
-| 6️⃣ | [完整系统构建](document/tutorial/build/04_full_system_build.md) | 系统整合构建与启动调试 | ✅ |
-| 🏁 | [工程实战](document/tutorial/project) | light-meter：从空 CMakeLists 到真板产品 | ✅ 新增 |
-
-当前完整支持 **正点原子阿尔法 i.MX6ULL**；其它板卡（野火等）欢迎提交 PR。项目规划见 [todo](document/todo/todo.md)。
+- [QUICK_START.md](document/QUICK_START.md) 
+- [Docker 指南](docker/README.md) 
+- [WSL2 教程](document/tutorial/start/06_docker_basics.md#wsl2-安装)
 
 ---
 
-## 🤝 贡献
+## 🤝 贡献 / Contributing
 
-欢迎 [报告 Bug](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/issues) · [提出功能](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/issues) · [提交代码](CONTRIBUTING.md)。完整指南与补丁命名规范（`[mainline]` / `[uboot]`）见 [CONTRIBUTING.md](CONTRIBUTING.md)。感谢 [所有贡献者](CONTRIBUTORS.md)。
+我们仍然在努力！因为一部分内容出于时间原因维护吃力，可能会有部分的LLM参与教程，所以，我们热烈的欢迎任何朋友在QQ群，或者是issue中汇报发现的任何大大小小的问题，或者是干脆提出疑问！不管是[报告 Bug](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/issues)，还是[提出功能](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/issues)！
+
+或者您已经有自己的想法，我们仍然欢迎您提交代码[提交代码](CONTRIBUTING.md)
+
+## ❤ 感谢各位朋友们 / Thanks Friends
+
+感谢 [所有的贡献者](CONTRIBUTORS.md)！你们的到来让这个项目变得更加优秀！
 
 ---
 
 ## 📄 开源协议
 
 MIT —— 详见 [LICENSE](LICENSE)。若补丁源自 GPL 授权的上游 U-Boot，则保留其原始 GPL-2.0 许可证。
+
+所以，随便Fork，随便改，随便用，Anyway╮(╯▽╰)╭！
 
 ---
 
