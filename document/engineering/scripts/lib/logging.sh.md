@@ -1,5 +1,12 @@
 # logging.sh - 日志工具库详解
 
+## 这一页和子页
+
+- 本页：概述、参数、用法、配置。
+- [执行流程与设计](./logging.sh/execution.md)：脚本内部每个函数做什么、为什么这么设计。想改脚本的人看这页，只用脚本的不用。
+- [故障排除](./logging.sh/troubleshooting.md)：常见报错、WSL 特有问题、调试技巧。
+- [扩展与最佳实践](./logging.sh/advanced.md)：怎么扩展脚本、使用上的建议。
+
 ## 脚本概述
 
 `logging.sh` 是 IMX-Forge 项目的共享日志工具库，为所有构建脚本提供统一的日志输出格式和颜色支持。它是一个轻量级的日志抽象层，使脚本输出更加一致和易读。
@@ -25,19 +32,9 @@
 
 ### 依赖关系
 
-```
-logging.sh
-    └─ (无依赖，完全独立)
-```
+`logging.sh` 不依赖任何其他脚本。
 
-使用方：
-
-```
-├─ build-linux.sh
-├─ build-uboot.sh
-├─ build-busybox.sh
-└─ ... (其他脚本)
-```
+使用方：几乎所有构建脚本都 `source` 它，包括 `build-uboot.sh`、`build-linux.sh`、`build-buildroot.sh`、`release-all.sh`、`varified_rootfs_ok.sh`、`build_imx6ull_image.sh`。
 
 ## 使用方法
 
@@ -342,86 +339,6 @@ ${cmd}
 2. **可复制性**：用户可以直接复制命令执行
 3. **一致性**：所有脚本使用相同格式显示命令
 
-## 设计决策
-
-### 为什么使用 ANSI 转义序列
-
-ANSI 转义序列是终端控制的标准方式：
-
-```bash
-\033[0;31m  # 红色
-\033[0;32m  # 绿色
-\033[1;33m  # 粗体黄色
-\033[0m     # 重置
-```
-
-**为什么不使用 tput**：
-
-`tput` 是更高级的终端控制工具，但它：
-
-1. 依赖外部命令
-2. 性能稍差
-3. 对于简单的颜色支持，ANSI 转义序列足够
-
-ANSI 转义序列被几乎所有现代终端支持。
-
-### 为什么错误信息输出到 stderr
-
-这是 Unix 的标准做法：
-
-1. **管道友好**：`./script.sh | grep something` 不会包含错误信息
-2. **日志分离**：可以分别保存标准输出和错误输出
-3. **工具兼容**：与各种 Unix 工具配合良好
-
-示例：
-
-```bash
-# 只保存正常输出
-./script.sh > output.log 2>/dev/null
-
-# 分别保存
-./script.sh 1>output.log 2>error.log
-
-# 合并保存
-./script.sh &> combined.log
-```
-
-### 为什么导出颜色变量
-
-使用 `export` 导出颜色变量，让子进程也能访问：
-
-```bash
-export LOG_RED='\033[0;31m'
-```
-
-**好处**：
-
-1. **子脚本可用**：被调用的脚本可以直接使用
-2. **避免重复定义**：不需要在每个脚本中重新定义
-3. **一致性**：所有脚本使用相同的颜色
-
-**示例**：
-
-```bash
-# 主脚本
-source scripts/lib/logging.sh
-./subscript.sh  # 子脚本可以访问 LOG_RED 等变量
-```
-
-### 为什么调试信息默认关闭
-
-调试信息可能会：
-
-1. **干扰正常输出**：大量调试信息让用户难以找到关键信息
-2. **影响性能**：频繁的输出（尤其是终端）有性能开销
-3. **不必要**：大多数情况下用户不需要这些信息
-
-使用环境变量控制而不是修改脚本：
-
-1. **不需要修改代码**：启用/禁用不需要改脚本
-2. **临时调试**：`DEBUG=1 ./script.sh` 临时调试
-3. **生产环境**：默认关闭，保持输出干净
-
 ## 颜色设计
 
 ### 颜色选择理由
@@ -473,175 +390,6 @@ export LOG_NC=''
 1. 日志文件
 2. CI/CD 环境
 3. 不支持颜色的终端
-
-## 扩展和定制
-
-### 添加新的日志级别
-
-如果需要添加新的日志级别（如 TRACE）：
-
-```bash
-# 编辑 logging.sh
-# 添加颜色
-export LOG_CYAN='\033[0;36m'
-
-# 添加函数
-log_trace() {
-    if [[ "${DEBUG:-0}" == "1" ]]; then
-        echo -e "${LOG_CYAN}[TRACE]${LOG_NC} $1"
-    fi
-}
-```
-
-### 添加时间戳
-
-如果需要日志带时间戳：
-
-```bash
-# 修改 log_info 等函数
-log_info() {
-    local timestamp=$(date '+%Y-%m-%d %H:%M:%S')
-    echo -e "${LOG_GREEN}[${timestamp}][INFO]${LOG_NC} $1"
-}
-```
-
-### 添加文件输出
-
-如果需要同时输出到文件：
-
-```bash
-# 添加日志文件变量
-export LOG_FILE="${PROJECT_ROOT}/build.log"
-
-# 修改 log_info 等函数
-log_info() {
-    local msg="[INFO] $1"
-    echo -e "${LOG_GREEN}${msg}${LOG_NC}"
-    echo "${msg}" >> "${LOG_FILE}"
-}
-```
-
-### 格式化输出
-
-如果需要结构化输出（如 JSON）：
-
-```bash
-log_json() {
-    local level=$1
-    local message=$2
-    echo "{\"level\":\"${level}\",\"message\":\"${message}\",\"timestamp\":\"$(date -Iseconds)\"}"
-}
-```
-
-## 最佳实践
-
-### 何时使用 log_info()
-
-- 构建步骤的开始和结束
-- 检查通过的信息
-- 进度信息
-- 成功操作的确认
-
-### 何时使用 log_error()
-
-- 致命错误（会导致脚本退出）
-- 必需的依赖缺失
-- 无法恢复的失败
-
-**最佳实践**：log_error() 后通常跟 exit 1
-
-### 何时使用 log_warn()
-
-- 非致命问题
-- 可选依赖缺失
-- 使用默认值
-- 可能的注意事项
-
-### 何时使用 log_debug()
-
-- 开发调试信息
-- 变量值输出
-- 详细执行流程
-- 复杂逻辑跟踪
-
-**不要在正常输出中使用 log_debug()**，保持正常输出的简洁。
-
-### 何时使用 log_cmd()
-
-- 显示即将执行的命令
-- 复杂的构建命令
-- 调试命令执行问题
-
-**最佳实践**：在执行命令前调用 log_cmd() 显示命令
-
-```bash
-local cmd="make -j8"
-log_cmd "${cmd}"
-${cmd}
-```
-
-## 常见问题
-
-### Q: 为什么我的终端没有颜色？
-
-A: 可能的原因：
-
-1. 终端不支持 ANSI 颜色
-2. 使用了管道或重定向
-3. 环境变量禁用了颜色
-
-解决方案：
-
-```bash
-# 检查终端类型
-echo $TERM
-
-# 强制启用颜色（某些情况）
-export TERM=xterm-256color
-```
-
-### Q: 如何完全禁用颜色？
-
-A: 设置环境变量：
-
-```bash
-export NO_COLOR=1
-# 或者
-export TERM=dumb
-```
-
-然后修改 logging.sh 检查这些变量：
-
-```bash
-if [[ -n "${NO_COLOR}" || "${TERM}" == "dumb" ]]; then
-    LOG_RED=''
-    LOG_GREEN=''
-    LOG_YELLOW=''
-    LOG_BLUE=''
-    LOG_NC=''
-fi
-```
-
-### Q: 为什么 log_error() 输出到 stderr？
-
-A: 这是 Unix 标准做法，便于：
-
-```bash
-# 分离正常输出和错误
-./script.sh > output.txt 2> error.txt
-
-# 只看错误
-./script.sh 2>&1 >/dev/null
-```
-
-### Q: 可以在非脚本环境中使用吗？
-
-A: 可以，在交互式 shell 中：
-
-```bash
-source /path/to/imx-forge/scripts/lib/logging.sh
-log_info "Hello from interactive shell!"
-```
 
 ## 相关文档
 

@@ -107,13 +107,12 @@ title: 消抖按键驱动（中断方式）
 
 ## 代码结构
 
-```
-driver/18_tutorial_key_debounce_driver/
-├── alpha-board/
-│   ├── Makefile                      # 构建配置
-│   └── key_debounce_driver_main.c    # 主驱动文件
-└── README.md                          # 说明文档
-```
+::: dir-tree driver/18_tutorial_key_debounce_driver/
+- `alpha-board/`
+  - `Makefile` — 构建配置
+  - `key_debounce_driver_main.c` — 主驱动文件
+- `README.md` — 说明文档
+:::
 
 主驱动文件包含：
 - 设备结构体定义

@@ -2,7 +2,7 @@
 title: CI/CD
 ---
 
-<PageHeader icon="🔄" title="CI/CD 文档" description="IMX-Forge 项目采用分层 CI 策略，平衡验证速度和完整性" />
+<PageHeader title="CI/CD 文档" description="IMX-Forge 项目采用分层 CI 策略，平衡验证速度和完整性" />
 
 ## 工作流概览
 
@@ -18,9 +18,9 @@ title: CI/CD
 ## PR 提交流程
 
 <StepFlow>
-  <StepItem icon="📝" title="打开 PR" />
-  <StepItem icon="⚡" title="快速检查" description="ci-pr" time="~5min" />
-  <StepItem icon="✅" title="通过验证" />
+  <StepItem title="打开 PR" />
+  <StepItem title="快速检查" description="ci-pr" time="~5min" />
+  <StepItem title="通过验证" />
 </StepFlow>
 
 ::: info 修改了特定文件？

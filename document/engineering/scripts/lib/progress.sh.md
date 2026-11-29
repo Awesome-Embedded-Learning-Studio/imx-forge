@@ -23,20 +23,19 @@
 
 ### 依赖关系
 
-```
-progress.sh
-    ├─ third_party/buildmeter (git submodule,正式接入)
-    │   └─ src/buildmeter/cli.py (入口,由 $FORGE_PROGRESS_PY 指向)
-    └─ python3 (运行 cli.py)
-```
+::: dir-tree progress.sh
+- `third_party/buildmeter` — git submodule,正式接入
+  - `src/buildmeter/cli.py` — 入口,由 $FORGE_PROGRESS_PY 指向
+- `python3` — 运行 cli.py
+:::
 
-使用方:
+使用方：
 
-```
-├─ build_helper/build-linux.sh            (kernel profile)
-├─ build_helper/build-buildroot.sh        (buildroot profile)
-└─ build_helper/build-uboot.sh            (uboot profile)
-```
+| 脚本 | profile |
+|------|---------|
+| `build_helper/build-linux.sh` | kernel |
+| `build_helper/build-buildroot.sh` | buildroot |
+| `build_helper/build-uboot.sh` | uboot |
 
 ## 环境变量
 

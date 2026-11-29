@@ -296,7 +296,7 @@ main() {
 
     # Prepare logo before build
     log_info "Preparing logo..."
-    "${SCRIPT_DIR}/../logo_helper/logo_helper.sh" 800x480 document/logo/logo.png third_party/uboot-mainline/tools/logos/denx.bmp
+    "${SCRIPT_DIR}/../logo_helper/logo_helper.sh" 800x480 assets/logo/logo.png third_party/uboot-mainline/tools/logos/denx.bmp
 
     # Build process
     do_distclean

@@ -38,12 +38,11 @@ zsh: command not found: tree
 
 你会看到类似这样的输出：
 
-```
-out/
-├── firmwares/              # 无线电法规数据库
-├── release-latest/         # 最新版本的完整构建产物
-└── third_party/            # 第三方库构建产物（如 Qt6）
-```
+::: dir-tree out/
+- `firmwares/` — 无线电法规数据库
+- `release-latest/` — 最新版本的完整构建产物
+- `third_party/` — 第三方库构建产物（如 Qt6）
+:::
 
 **核心逻辑**：`out/` 目录主要存放两类内容——第三方库构建产物和 Release 构建目录。理解这个分类，目录结构就不那么混乱了。
 
@@ -87,13 +86,12 @@ export OUTPUT_DIR=out/linux
 
 这种模式下，所有组件的构建产物都会整合到 `out/release-latest/` 目录下：
 
-```
-out/release-latest/
-├── uboot/        # U-Boot 编译产物
-├── linux/        # Linux 内核编译产物
-├── rootfs/       # 完整的根文件系统
-└── images/       # 符号链接目录，方便找到要烧录的文件
-```
+::: dir-tree out/release-latest/
+- `uboot/` — U-Boot 编译产物
+- `linux/` — Linux 内核编译产物
+- `rootfs/` — 完整的根文件系统
+- `images/` — 符号链接目录，方便找到要烧录的文件
+:::
 
 **适用场景**：需要完整构建所有组件，准备烧录到目标板子时。
 

@@ -191,13 +191,12 @@ gcc 的编译流程搞清楚了。下一个问题是：当你的项目不止一�
 
 假设你的项目结构是这样的：
 
-```
-project/
-├── main.c      # 主程序
-├── driver.c    # 驱动模块
-├── driver.h    # 驱动头文件
-└── Makefile
-```
+::: dir-tree project/
+- `main.c` — 主程序
+- `driver.c` — 驱动模块
+- `driver.h` — 驱动头文件
+- `Makefile`
+:::
 
 最笨的方法是每次都手动敲：
 

@@ -304,22 +304,21 @@ MODULE_PARM_DESC(my_custom_param, "Custom parameter with range check (0-100)");
 
 模块加载后，内核会自动创建以下结构：
 
-```
-/sys/module/
-├── mymodule/
-│   ├── sections/
-│   │   ├── .text
-│   │   ├── .data
-│   │   └── .bss
-│   ├── parameters/
-│   │   ├── my_int
-│   │   ├── my_uint
-│   │   ├── my_bool
-│   │   └── my_string
-│   ├── refcnt         # 引用计数
-│   ├── taint          # 污染标志
-│   └── coresize       # 代码大小
-```
+::: dir-tree /sys/module/
+- `mymodule/`
+  - `sections/`
+    - `.text`
+    - `.data`
+    - `.bss`
+  - `parameters/`
+    - `my_int`
+    - `my_uint`
+    - `my_bool`
+    - `my_string`
+  - `refcnt` — 引用计数
+  - `taint` — 污染标志
+  - `coresize` — 代码大小
+:::
 
 参数的 sysfs 创建逻辑在 `third_party/linux-imx/kernel/params.c` 中：
 

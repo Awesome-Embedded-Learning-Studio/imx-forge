@@ -14,14 +14,13 @@ title: 新 API 驱动解析
 
 我们先看看新驱动的文件组织，和 v1 老驱动相比，现在的结构清晰多了：
 
-```
-driver/chardev_led_v2_02/alpha-board/
-├── chardev_led_v2_02_driver_main.c  # 主驱动文件
-├── led_hw.c                          # 硬件抽象层实现
-├── led_hw.h                          # 硬件抽象层接口
-├── led_reg.h                         # 寄存器定义
-└── Makefile                          # 构建配置
-```
+::: dir-tree driver/chardev_led_v2_02/alpha-board/
+- `chardev_led_v2_02_driver_main.c` — 主驱动文件
+- `led_hw.c` — 硬件抽象层实现
+- `led_hw.h` — 硬件抽象层接口
+- `led_reg.h` — 寄存器定义
+- `Makefile` — 构建配置
+:::
 
 以前我们把所有代码都塞在一个文件里，后来发现这根本不是个好主意。硬件操作、设备管理、文件操作，全部混在一起，改一个地方得在几百行代码里翻半天。现在我们把这些职责分开了，led_hw 负责硬件操作，主驱动负责设备管理和用户接口，各司其职。
 

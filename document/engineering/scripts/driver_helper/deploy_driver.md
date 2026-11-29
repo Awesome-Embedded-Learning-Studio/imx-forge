@@ -67,16 +67,18 @@
 ```
 
 **备份机制**：
-```
-部署前:
-/srv/tftp/
-└── imx6ull-aes.dtb  (现有文件)
+部署前：
 
-部署后:
-/srv/tftp/
-├── imx6ull-aes-20260407123456.dtb  (备份文件)
-└── imx6ull-aes.dtb  (新文件)
-```
+::: dir-tree /srv/tftp/
+- `imx6ull-aes.dtb` — 现有文件
+:::
+
+部署后：
+
+::: dir-tree /srv/tftp/
+- `imx6ull-aes-20260407123456.dtb` — 备份文件
+- `imx6ull-aes.dtb` — 新文件
+:::
 
 **注意事项**：
 - TFTP 部署不会复制 .ko 文件
@@ -109,16 +111,15 @@
 ```
 
 **目录结构**：
-```
-NFS rootfs/
-├── lib/
-│   └── modules/
-│       ├── example-driver.ko
-│       └── led.ko
-└── boot/
-    ├── imx6ull-aes-example-driver.dtb
-    └── imx6ull-aes-led.dtb
-```
+
+::: dir-tree NFS rootfs/
+- `lib/modules/`
+  - `example-driver.ko`
+  - `led.ko`
+- `boot/`
+  - `imx6ull-aes-example-driver.dtb`
+  - `imx6ull-aes-led.dtb`
+:::
 
 ### 3. 本地部署
 

@@ -197,6 +197,10 @@ export interface ProjectConfig {
     codeFold?: boolean
     /** CodeLoc 出处卡(::: code-loc 项目 路径,包住围栏展示代码出处)。默认 true。 */
     codeLoc?: boolean
+    /** ::: dir-tree 目录树容器(列表 → 带路径头带的可折叠目录视图)。默认 true。 */
+    dirTree?: boolean
+    /** ::: steps 步骤条容器(「标题 | 说明 | 标记」列表 → 横向步骤条)。默认 true。 */
+    steps?: boolean
     /** Mermaid 图表渲染(markdown-it 插件 + 按需 CDN 客户端)。默认 false(离线零影响)。 */
     mermaid?: boolean
   }
@@ -239,6 +243,8 @@ export function defineProject(config: ProjectConfig): ProjectConfig {
   if (config.plugins.readingUX === undefined) config.plugins.readingUX = true
   if (config.plugins.codeFold === undefined) config.plugins.codeFold = true
   if (config.plugins.codeLoc === undefined) config.plugins.codeLoc = true
+  if (config.plugins.dirTree === undefined) config.plugins.dirTree = true
+  if (config.plugins.steps === undefined) config.plugins.steps = true
   if (config.plugins.mermaid === undefined) config.plugins.mermaid = false
 
   return config

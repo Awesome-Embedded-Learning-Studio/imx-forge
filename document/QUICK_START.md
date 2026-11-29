@@ -332,39 +332,38 @@ git submodule update --init --recursive
 
 ### 项目结构
 
-```
-imx-forge/
-├── scripts/                # 构建脚本
-│   ├── build_helper/      # 主构建脚本
-│   │   ├── build-uboot.sh
-│   │   ├── build-linux.sh       # 主线内核（单轨）
-│   │   └── build-busybox.sh
-│   ├── release-all.sh      # 一键构建所有组件
-│   └── patch_maker.sh      # 补丁生成工具
-├── third_party/            # 第三方源码（子模块）
-│   ├── uboot-mainline/     # 上游 U-Boot (v2026.10)
-│   ├── linux_mainline/     # Linux Kernel 上游主线
-│   ├── busybox/            # BusyBox
-│   └── qt-compile-pipeline/  # QT 交叉编译流水线
-├── patches/                # 补丁文件（按组件分目录）
-│   ├── linux_mainline/     # 主线内核补丁
-│   └── uboot-mainline/     # U-Boot 补丁
-├── driver/                 # 驱动源码与板级设备树
-│   ├── device_tree/alpha-board/  # 板级设备树（.dts）
-│   ├── base_driver/             # 基础驱动框架
-│   ├── example-driver/          # 示例驱动
-│   ├── firmwares/               # 固件
-│   └── NN_tutorial_*/           # 各驱动教程对应源码（LED/按键/蜂鸣器…）
-├── examples/               # 示例工程
-│   └── qt/                 # QT 应用示例
-├── rootfs/                 # 根文件系统
-│   ├── src/                # rootfs 构建源
-│   └── overlay/            # Overlay 叠加目录
-├── out/                    # 编译输出目录
-├── develop/                # 开发工具
-├── tools/                  # 辅助工具
-└── document/               # 文档和教程（本网站源文件）
-```
+::: dir-tree imx-forge/
+- `scripts/` — 构建脚本
+  - `build_helper/` — 主构建脚本
+    - `build-uboot.sh`
+    - `build-linux.sh` — 主线内核（单轨）
+    - `build-busybox.sh`
+  - `release-all.sh` — 一键构建所有组件
+  - `patch_maker.sh` — 补丁生成工具
+- `third_party/` — 第三方源码（子模块）
+  - `uboot-mainline/` — 上游 U-Boot (v2026.10)
+  - `linux_mainline/` — Linux Kernel 上游主线
+  - `busybox/` — BusyBox
+  - `qt-compile-pipeline/` — QT 交叉编译流水线
+- `patches/` — 补丁文件（按组件分目录）
+  - `linux_mainline/` — 主线内核补丁
+  - `uboot-mainline/` — U-Boot 补丁
+- `driver/` — 驱动源码与板级设备树
+  - `device_tree/alpha-board/` — 板级设备树（.dts）
+  - `base_driver/` — 基础驱动框架
+  - `example-driver/` — 示例驱动
+  - `firmwares/` — 固件
+  - `NN_tutorial_*/` — 各驱动教程对应源码（LED/按键/蜂鸣器…）
+- `examples/` — 示例工程
+  - `qt/` — QT 应用示例
+- `rootfs/` — 根文件系统
+  - `src/` — rootfs 构建源
+  - `overlay/` — Overlay 叠加目录
+- `out/` — 编译输出目录
+- `develop/` — 开发工具
+- `tools/` — 辅助工具
+- `document/` — 文档和教程（本网站源文件）
+:::
 
 > **Docker 用户注意**: Docker 镜像已包含工具链，无需手动安装 ARM GNU Toolchain。但项目仍需要克隆子模块以获取 U-Boot、Linux 内核等源码。
 

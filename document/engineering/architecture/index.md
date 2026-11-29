@@ -5,14 +5,14 @@ title: 架构
 <PageHeader icon="🏛️" title="架构文档" description="深入了解 IMX-Forge 的设计和实现" />
 
 <ChapterNav>
-  <ChapterLink num="01" href="SYSTEM_ARCHITECTURE.md">系统架构 —— 整体架构设计说明</ChapterLink>
-  <ChapterLink num="02" href="BUILD_SYSTEM.md">构建系统 —— 构建脚本详解</ChapterLink>
-  <ChapterLink num="03" href="PATCH_SYSTEM.md">补丁系统 —— U-Boot 与 QEMU 补丁管理</ChapterLink>
+  <ChapterLink num="01" href="system-architecture/">系统架构 —— 目录、启动链、补丁与决策</ChapterLink>
+  <ChapterLink num="02" href="build-system/">构建系统 —— 流水线、脚本与产物</ChapterLink>
+  <ChapterLink num="03" href="patch-system/">补丁系统 —— 生成、应用与排错</ChapterLink>
 </ChapterNav>
 
 ## 核心概念
 
-<InfoCard icon="🧩" title="单轨内核">
+<InfoCard title="单轨内核">
 内核只有上游主线一条轨（mainline v7.2.9）。板级设备树由 `driver/device_tree/alpha-board/linux/` 的 dtsi 模板在构建时拷入，内核侧零补丁；补丁只用于 U-Boot（`patches/uboot-mainline/`）与 QEMU（`patches/qemu/`）。
 </InfoCard>
 

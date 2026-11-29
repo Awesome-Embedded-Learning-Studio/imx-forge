@@ -248,20 +248,19 @@ arm-none-linux-gnueabihf-readelf -d rootfs/nfs/usr/bin/hello | grep NEEDED
 
 建议按照以下结构组织应用程序：
 
-```
-rootfs/nfs/
-├── usr/
-│   ├── bin/           # 用户程序
-│   ├── sbin/          # 系统管理程序
-│   └── lib/           # 应用程序库
-├── opt/               # 可选软件包
-│   └── myapp/
-│       ├── bin/       # myapp 的可执行文件
-│       ├── lib/       # myapp 的库
-│       └── etc/       # myapp 的配置
-└── home/              # 用户目录
-    └── myapp/         # 用户程序
-```
+::: dir-tree rootfs/nfs/
+- `usr/`
+  - `bin/` — 用户程序
+  - `sbin/` — 系统管理程序
+  - `lib/` — 应用程序库
+- `opt/` — 可选软件包
+  - `myapp/`
+    - `bin/` — myapp 的可执行文件
+    - `lib/` — myapp 的库
+    - `etc/` — myapp 的配置
+- `home/` — 用户目录
+  - `myapp/` — 用户程序
+:::
 
 ### 编写一个实用程序：LED 控制工具
 

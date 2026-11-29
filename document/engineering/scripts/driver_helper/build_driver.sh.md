@@ -18,13 +18,12 @@
 
 ### 依赖关系
 
-```
-build_driver.sh
-    ├─ scripts/lib/driver_buildlib.sh (核心构建库)
-    ├─ driver/*/Makefile (各驱动的 Makefile)
-    ├─ third_party/linux_mainline/ (内核源码)
-    └─ scripts/driver_helper/driver_helper.conf (可选配置)
-```
+::: dir-tree build_driver.sh
+- `scripts/lib/driver_buildlib.sh` — 核心构建库
+- `driver/*/Makefile` — 各驱动的 Makefile
+- `third_party/linux_mainline/` — 内核源码
+- `scripts/driver_helper/driver_helper.conf` — 可选配置
+:::
 
 ## 参数说明
 
@@ -64,30 +63,11 @@ build_driver.sh
 
 ### 总体架构
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  参数解析与验证                                              │
-│  - 解析命令行选项                                           │
-│  - 验证位置参数                                             │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  操作分发                                                    │
-│  - list: 列出驱动                                           │
-│  - all: 批量构建                                            │
-│  - clean/deep_clean: 清理                                   │
-│  - build: 单驱动构建                                        │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  调用 driver_buildlib.sh                                    │
-│  - ensure_kernel_configured()                               │
-│  - check_kernel_built()                                     │
-│  - build_driver_module()                                    │
-│  - build_device_tree()                                      │
-└─────────────────────────────────────────────────────────────┘
-```
-
+::: steps build_driver.sh 从进到出
+- 解析参数 | 驱动名、板卡名、action
+- 分发 | list / all / clean / build 四种走法
+- 构建 | 调 driver_buildlib.sh：检查内核 → 编 .ko → 编 .dtb → 写 build_info | output
+:::
 ### 函数详解
 
 #### list_drivers()
@@ -101,7 +81,7 @@ build_driver.sh
 
 **输出示例**：
 
-```
+```text
 ========================================
 可用驱动列表
 ========================================
@@ -196,32 +176,31 @@ KERNEL_TYPE="${DEFAULT_KERNEL_TYPE:-mainline}"
 
 ### 目录结构
 
-```
-PROJECT_ROOT/
-├── driver/                          # 驱动源码
-│   ├── example-driver/
-│   │   └── alpha-board/
-│   │       ├── Makefile
-│   │       └── *.c
-│   └── ...
-├── out/
-│   └── driver_artifacts/            # 构建产物
-│       └── <驱动>/
-│           └── <板卡>/
-│               ├── *.ko
-│               ├── *.dtb
-│               └── build_info.txt
-├── scripts/
-│   ├── driver_helper/
-│   │   ├── build_driver.sh          # 本脚本
-│   │   ├── deploy_driver.sh
-│   │   ├── review_driver.sh
-│   │   └── driver_helper.conf       # 可选配置
-│   └── lib/
-│       └── driver_buildlib.sh       # 核心构建库
-└── third_party/
-    └── linux_mainline/              # 主线内核（单轨）
-```
+::: dir-tree PROJECT_ROOT/
+- `driver/` — 驱动源码
+  - `example-driver/`
+    - `alpha-board/`
+      - `Makefile`
+      - `*.c`
+  - `...`
+- `out/`
+  - `driver_artifacts/` — 构建产物
+    - `<驱动>/`
+      - `<板卡>/`
+        - `*.ko`
+        - `*.dtb`
+        - `build_info.txt`
+- `scripts/`
+  - `driver_helper/`
+    - `build_driver.sh` — 本脚本
+    - `deploy_driver.sh`
+    - `review_driver.sh`
+    - `driver_helper.conf` — 可选配置
+  - `lib/`
+    - `driver_buildlib.sh` — 核心构建库
+- `third_party/`
+  - `linux_mainline/` — 主线内核（单轨）
+:::
 
 ## 使用示例
 

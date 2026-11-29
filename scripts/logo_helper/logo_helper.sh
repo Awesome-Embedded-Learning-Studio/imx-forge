@@ -4,7 +4,7 @@ set -e
 # ===== 配置 =====
 TEMP_BMP=".tmp.logo.bmp"
 TARGET_SIZE="${1:-800x480}"
-INPUT_PNG="${2:-document/logo/logo.png}"
+INPUT_PNG="${2:-assets/logo/logo.png}"
 TARGET_BMP="${3:-third_party/uboot-mainline/tools/logos/denx.bmp}"
 
 # ===== 查找项目根目录 =====

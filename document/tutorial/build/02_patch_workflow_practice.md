@@ -26,12 +26,11 @@ tree patches/
 
 你会看到：
 
-```
-patches/
-├── qemu/
-├── uboot/
-└── uboot-mainline/
-```
+::: dir-tree patches/
+- `qemu/`
+- `uboot/`
+- `uboot-mainline/`
+:::
 
 每个组件对应一个补丁目录，存放针对该组件的补丁文件。这种组织方式的好处是补丁按组件分类，一目了然。内核侧已不再维护补丁，现在是 U-Boot 与 QEMU 两个组件各归各的目录。
 
