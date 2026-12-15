@@ -2,14 +2,16 @@
 title: 教程
 ---
 
-<PageHeader title="教程系列" description="七个学习分区,按「你现在想解决什么」组织,而不是按目录结构" />
+<PageHeader title="教程目录" description="按手头的问题查资料。七个分区不需要从头读到尾。" />
+
+会用 C 写单片机程序，第一次接触 Linux？从[一段串口记录](start/00_roadmap.md)开始。没有板子也能做第一道练习。已经在做项目，可以直接看[光照计](project/light-meter/)的硬件要求和示例。
 
 ## 七个分区
 
 <ChapterNav>
-  <ChapterLink num="1" href="start/">快速上手 —— 三条最短路径,先跑起来再说</ChapterLink>
-  <ChapterLink num="2" href="linux-basics/">环境与基础 —— Linux 底子 + 一套开箱即用的开发环境</ChapterLink>
-  <ChapterLink num="3" href="start/">系统构建 —— 工具链 → U-Boot → 内核 → rootfs → Buildroot → 整机启动</ChapterLink>
+  <ChapterLink num="1" href="start/00_roadmap">快速上手：从单片机到嵌入式 Linux</ChapterLink>
+  <ChapterLink num="2" href="linux-basics/">环境与基础：查 Linux 命令和开发工具</ChapterLink>
+  <ChapterLink num="3" href="../QUICK_START">系统构建：从源码生成启动镜像</ChapterLink>
   <ChapterLink num="4" href="driver/">驱动与实战 —— 字符设备到板级外设,收口到产品级项目</ChapterLink>
   <ChapterLink num="5" href="emu/">模拟与调试 —— 没有板子怎么跑,跑不通怎么查</ChapterLink>
   <ChapterLink num="6" href="flash/">烧录与进阶 —— 镜像写进卡或 eMMC,构建流程工程化</ChapterLink>
@@ -20,9 +22,9 @@ title: 教程
 
 | 你的状态 | 直接去 |
 | --- | --- |
-| 第一次接触,不知道从哪开始 | [快速上手](start/) |
-| 会写代码,但 Linux 命令行不熟 | [环境与基础](linux-basics/) |
-| 想从零做出一个能开机的镜像 | [系统构建](start/) |
+| 会写 C，还没用过 Linux 终端 | [终端入门](linux-basics/02-commandline/ch06-shell.md)和[切换目录](linux-basics/02-commandline/ch07-navigate.md) |
+| 已经能登录，想编一个给板子运行的程序 | [安装交叉编译工具链](start/01_start_from_toolchain.md) |
+| 想从源码做出一个能开机的镜像 | [快速开始](../QUICK_START.md) |
 | 已经能开机,想写驱动 | [驱动与实战](driver/) |
 | 板子还没到 / 卡住查不出来 | [模拟与调试](emu/) |
 | 要烧到板子上 / 想改构建流程 | [烧录与进阶](flash/) |
@@ -31,55 +33,51 @@ title: 教程
 
 ### 快速上手
 
-同一个目标 —— 让一块 i.MX6ULL 板子把系统跑起来。依照手上的条件选一条最短路径，先看到结果，再回头补原理。
+第一次实验只需要分清谁在接收命令。记录内核版本和处理器架构，后面换内核、编程序时用来核对。
 
 <ChapterNav variant="sub">
-  <ChapterLink href="start/03_hardware_quick_reference">手上有板子 —— 先对硬件接口,再装工具链</ChapterLink>
-  <ChapterLink href="start/06_docker_basics">没有板子 —— Docker 装好工具链,再用 QEMU 跑起来</ChapterLink>
-  <ChapterLink href="uboot/">环境已配好 —— 直接进系统构建主线</ChapterLink>
+  <ChapterLink href="start/00_roadmap">手边还没有板子，先读示例日志</ChapterLink>
+  <ChapterLink href="start/03_hardware_quick_reference">拿到开发板，找调试串口</ChapterLink>
+  <ChapterLink href="start/05_first_boot_check">接好串口，检查启动输出</ChapterLink>
+  <ChapterLink href="emu/05_toolchain">准备好了内核、设备树和根文件系统，试用 QEMU 交互登录</ChapterLink>
+  <ChapterLink href="start/01_start_from_toolchain">知道了目标架构，给 ARM 编译程序</ChapterLink>
 </ChapterNav>
-
-不确定从哪开始，先看 [学习路线图](start/00_roadmap)，它把「嵌入式 Linux 到底是什么」和整条路径讲了一遍。
-
-::: tip 一条经验
-不要从「驱动开发」直接开始。驱动章节默认你已经能独立编内核、烧镜像、看串口日志 —— 这些能力在「系统构建」分区里。
-:::
 
 ### 环境与基础
 
-Linux 底子 + 一套开箱即用的开发环境，后面所有章节的地基。没基础先补 Linux 基本功，不会命令行后面每条命令都是黑箱；有基础就把开发环境一次配好，避免学到一半被环境问题劝退。
+需要找文件、查权限或传程序时再翻对应的章节。能完成眼前的操作就可以回到原来的实验。
 
 <ChapterNav variant="sub">
-  <ChapterLink href="linux-basics/">Linux 基础预备营 —— 零基础读者的第一站</ChapterLink>
+  <ChapterLink href="linux-basics/">Linux 基础：按任务查命令</ChapterLink>
   <ChapterLink href="start/06_docker_basics">Docker 教程 —— ARM GNU Toolchain 15.2 一条命令起环境</ChapterLink>
   <ChapterLink href="workflow/">开发环境配置 —— WSL2 / Remote-SSH / 串口 / clangd / 传文件</ChapterLink>
 </ChapterNav>
 
 ### 系统构建
 
-这是整站的主线，六步环环相扣。前一步的产物是后一步的输入，不建议跳序。
+直接构建本仓系统请看[快速开始](../QUICK_START.md)。想弄清各部分如何配合，可以从下面对应的卷进入。手工组装根文件系统用于解释原理，当前构建用 Buildroot。
 
 <ChapterNav variant="sub">
   <ChapterLink href="start/">01 入门准备 —— 路线图、工具链、硬件速查、首启检查</ChapterLink>
   <ChapterLink href="uboot/">02 U-Boot 移植 —— 先把屏幕点亮、把网络拉起来</ChapterLink>
   <ChapterLink href="kernel/">03 内核移植 —— 主线单轨，取源码、写设备树、自定义配置</ChapterLink>
-  <ChapterLink href="rootfs/">04 根文件系统 —— BusyBox 手搓最小 rootfs</ChapterLink>
+  <ChapterLink href="rootfs/">04 根文件系统原理：目录和启动过程，手工组装供选读</ChapterLink>
   <ChapterLink href="buildroot/">05 Buildroot 构建 —— br2-external 树与自定义包的工程化方案</ChapterLink>
   <ChapterLink href="build/04_full_system_build">06 完整系统构建 —— 把前面所有产物装配成一次完整启动</ChapterLink>
 </ChapterNav>
 
 ### 驱动与实战
 
-本教程的核心重头戏：从字符设备到板级外设，最后收口到一个可交付的产品级项目。前置要求是能独立编内核、改设备树、烧镜像、看串口日志，没做到就先回系统构建把主线走通一次。
+光照计可以先在电脑上用模拟数据运行。要接入板载传感器，再检查[光照传感器驱动](driver/08_i2c_ap3216c_driver/06_build_and_test.md)能否读到完整样本。编译驱动模块时要用与目标系统内核匹配的构建目录。
 
 <ChapterNav variant="sub">
   <ChapterLink href="driver/">驱动开发 —— 基础段 / 子系统段 / 板级外设段十四组章节</ChapterLink>
-  <ChapterLink href="project/">应用项目 light-meter —— 收口成一次交付</ChapterLink>
+  <ChapterLink href="project/light-meter/">光照计：从电脑上的模拟数据到板载传感器</ChapterLink>
 </ChapterNav>
 
 ### 模拟与调试
 
-两条退路：没有板子怎么跑，跑不通怎么查。不必等学完才来，遇到情况直接跳进来。
+QEMU 模拟器可以直接启动 Linux 内核。它跳过了 U-Boot，不能用直启结果证明开发板能从 SD 卡或 eMMC 启动。
 
 <ChapterNav variant="sub">
   <ChapterLink href="emu/">QEMU 板级模拟 —— 同一份设备树、同一个 mainline 内核、同一套 rootfs</ChapterLink>
@@ -88,7 +86,7 @@ Linux 底子 + 一套开箱即用的开发环境，后面所有章节的地基�
 
 | 症状 | 去哪 |
 | --- | --- |
-| 板子还没到,想先动手 | [QEMU 板级模拟](emu/01_why_emulation) |
+| 板子还没到，想先动手 | [读一段串口记录](start/00_roadmap.md)，已有构建产物可试 [QEMU 交互启动](emu/05_toolchain.md) |
 | 内核启动卡在某个阶段 | [启动调试](kernel/17_kernel_boot_debug) |
 | 驱动 `insmod` 后无反应 | [gdbserver 远程调试](debug/01_gdbserver_remote_debug) |
 | 进程莫名退出 / 段错误 | [strace 与 core dump](debug/02_strace_log_coredump) |

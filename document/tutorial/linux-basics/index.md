@@ -4,7 +4,7 @@ title: Linux 基础
 
 # Ubuntu Linux 实用教程 —— 嵌入式开发预备营
 
-> 35 章场景驱动教程，从零 Linux 基础到交叉编译，无缝衔接 [imx-forge](../../tutorial/start/00_roadmap.md) 嵌入式 Linux 项目。
+> 初学嵌入式 Linux，可以直接从[串口记录](../start/00_roadmap.md)开始。本卷供按需查阅，不用先学完。准备第一次编译时，先看[终端入门](02-commandline/ch06-shell.md)和[目录操作](02-commandline/ch07-navigate.md)，能找到工作目录就回到[交叉编译](../start/01_start_from_toolchain.md)。
 
 ---
 
@@ -14,7 +14,7 @@ title: Linux 基础
 
 **前置要求**：一台能上网的电脑（Windows/Linux/macOS 均可），不需要任何 Linux 基础。
 
-**预计学时**：40-60 小时（含练习）。
+**整卷系统学习的预计用时**：40 至 60 小时（含练习）。
 
 ---
 

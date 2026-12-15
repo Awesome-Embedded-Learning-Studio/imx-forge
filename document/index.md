@@ -1,19 +1,22 @@
 ---
 layout: home
 title: "IMX-Forge · 面向 i.MX6ULL 的嵌入式 Linux 开发工坊"
-description: "从工具链、U-Boot、主线内核、根文件系统到驱动实战的 i.MX6ULL 嵌入式 Linux 完整学习路径"
+description: "写给会用 C 做单片机开发、第一次接触 Linux 的读者。从串口记录开始，学习在 i.MX6ULL 上运行自己的程序和构建系统。"
 
 hero:
-  kicker: "i.MX6ULL · 嵌入式 Linux 全栈教程"
+  kicker: "i.MX6ULL · 嵌入式 Linux 入门与工程实践"
   name: "IMX-Forge"
-  text: "锻造你的嵌入式功底"
-  tagline: 面向 NXP i.MX6ULL，从工具链、U-Boot、内核、根文件系统到驱动实战的完整学习路径 —— 把每一层都拆开看清楚。
+  text: "从单片机到嵌入式 Linux"
+  tagline: 会用 C 写单片机程序，第一次接触 Linux？从串口里的一行登录提示开始，看看怎样在 i.MX6ULL 上运行自己的程序。第一课不用准备开发板。
   actions:
     - theme: brand
-      text: 快速开始
-      link: /QUICK_START
+      text: 第一次学嵌入式 Linux
+      link: /tutorial/start/00_roadmap
     - theme: alt
-      text: 教程目录
+      text: 做一个光照计
+      link: /tutorial/project/light-meter/
+    - theme: alt
+      text: 查资料
       link: /tutorial/
     - theme: alt
       text: GitHub
@@ -24,9 +27,9 @@ hero:
 
 features:
   - icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>'
-    title: 零基础？从 Linux 基础开始
-    details: 35 章 Ubuntu 实用教程，从命令行到交叉编译，专为嵌入式开发预备营打造，无缝衔接本教程
-    link: /tutorial/linux-basics/
+    title: 第一次学嵌入式 Linux
+    details: 读一段串口记录，辨认什么时候可以登录，什么时候能运行自己的程序。
+    link: /tutorial/start/00_roadmap
     linkText: 开始阅读
   - icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" x2="12" y1="22.08" y2="12"/></svg>'
     title: 开箱即用的开发环境

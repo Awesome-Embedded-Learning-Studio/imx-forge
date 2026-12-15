@@ -1,21 +1,32 @@
 # IMX-Forge 待办与执行追踪
 
-> **最后更新**：2026-11-28（M0 三轨合一：本文件取代原 roadmap/todo/directions 三轨，成为唯一待办登记处）
-> **任务来源**：2026-08-31 全面优化计划（2026-11-28 清账后）+ 旧方向清单收编
-> **维护约定**：任何待办只在本文件登记一次。开工前把状态改为进行中，完成后勾选并附证据链接，不再另开记录。
+> 更新于 2026-12。[年度目标与分区](index.md) · [项目定位](roadmap.md) · [教学内容规划](curriculum.md)
+>
+> 本页是唯一的任务登记处。专题页写方案和验收证据，GitHub Issue 用于讨论，均不再维护一份执行状态。
 
-## 使用规则
+## 首批教学待办
 
-- 状态标记：`[ ]` 排队，`[~]` 进行中（有分支/PR 的附链接），`[x]` 完成（完成后移入文末归档节）。
-- 明确不做的写进「冻结与放弃」节，附一句原因，不留空挂。
-- GitHub Issues 是薄指针：新需求先在本文件登记，再开 issue 指向这里的条目；issue 完成后关闭，不在 issue 里维护勾选框。
-- 每条尽量带证据链接（issue 号、commit、文档路径），让「做没做」可以一眼核实。
+读者先试跑，之后再从源码复建。备课时先准备**基础系统与试跑包**，同时可以整理**专题返回路径**。表中的验证范围只写已有证据，尚未达到的要求见各专题的验收清单。
 
-## 当前重点（2026-11-28）
+| 条目 | 状态 | 验证到哪一层 | 备注 |
+|---|---|---|---|
+| [让读者登录后运行并替换自己的 ARM 程序](001-first-session.md) | 未开始 | [现有示例](../tutorial/start/01_start_from_toolchain.md)检查了编译目标，未证明程序在目标系统运行。 | 可先写电脑练习。两端复做需要同版试跑包。 |
+| [从源码重建系统并准备两套试跑材料](002-rebuild-system.md) | 未开始 | [QEMU 自动构建](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/actions/runs/46277829666)到登录提示符。旧版开发板记录另计。 | 先核对快速开始和实际输出路径，再从干净目录复做。 |
+| [把光照采样和 LED 控制接进同一个 C 程序](003-nightlight.md) | 未开始 | [采样](../tutorial/driver/08_i2c_ap3216c_driver/06_build_and_test.md)和[点灯](../tutorial/driver/03_platform_led_driver/06_build_and_test.md)各有示例，组合行为未测。 | 暂选无屏小夜灯，承接 #94 和 #95。部署沿用第一次运行程序的步骤。 |
+| [把两个项目选装到同一份镜像，改一次配置并复验](004-project-image.md) | 未开始 | [软件包教程](../tutorial/buildroot/07_custom_package.md)有示例，未验证项目包和服务。 | 依赖基础系统和独立运行的小夜灯。先做单选，再做组合。 |
+| [让读者查完专题能回到原来的实验](005-reading-paths.md) | 未开始 | 已核对本地生成的页脚，尚未请读者试走。 | 不依赖新镜像。从 Docker、光照计与 Buildroot 三处开始。 |
 
-1. 可验证线：e2e 全量进 CI（smoke 已接，全量断言未接）。
-2. 精细化线：风格四裁定——三期源码章重写与存量修复的共同前置。
-3. 治理线：本文件即 M0 落地；后续按「issue 薄指针」约定运行。
+## 怎样登记和验收
+
+1. 先查总表。能在原条目补清楚的，就不再开一条。新任务写成一次能检查的改动，例如「让读者不重做镜像就能替换程序」，不要只写「完善入门教程」。先登记，再开 Issue 指到对应条目。
+2. 小修正写一行即可。跨章节或涉及构建、硬件的工作，参考[第一次运行程序](001-first-session.md)另写专题。开头写读者要完成的事。引用已有材料说明缺口，限定本次做什么、暂不做什么，再按依赖排出操作顺序。
+3. 专题用不重复的三位编号和英文短名命名。页首 `status: draft` 表示方案待审，`assignee: null` 表示尚未认领。`depends_on` 列前置专题，`blocks` 反向列出等待本项的专题，两边同时更新。编号用于引用，不表示排期。
+4. 总表状态只有「未开始、进行中、完成、挂起」。开工时附分支或 PR，挂起时写清缺什么、什么条件恢复。原清单的 `[ ]`、`[~]`、`[x]` 分别对应前三种状态，未迁移的条目继续在原处更新。明确放弃的事项保留原因。
+5. 专题勾选框只验收结果。每勾一项就附可复查的提交、日志或试读记录，注明版本和环境。缺开发板时保留未验项，不能拿电脑编译或模拟结果代替。完成后在总表保留原条目和证据链接。
+
+## 当前重点
+
+首批教学任务见[上表](#首批教学待办)。原有自动化工作继续补齐 QEMU 外设测试，批量改写旧文章前仍需确定写作规范。下列条目沿用 2026-11 整理的记录，开工前对照当前代码复核。
 
 ---
 
@@ -57,7 +68,8 @@
 
 ### 四问页与路由声明（先声明、后迁移）
 
-- [ ] **P1** 仓库级四问页：前置 / 负责 / 不负责 / 学完去哪，落点 start/00_roadmap.md 升格或 tutorial 顶部定位节（op_plan/03 §二）
+入门页要回答的四个问题和下一篇去向，合并到[专题返回路径](005-reading-paths.md)。
+
 - [ ] **P1** linux-basics 卷头冻结声明：通用 Linux 基础归属 EmbedBox，对应卷成文前不迁移
 - [ ] **P1** Qt/C++ 分工声明：本仓只写板端部署，语言与桌面开发外链（写 app 相关章之前必须先立）
 - [ ] **P2** modules / core-functional 与 PenguinLab 对表声明（对表前加「通用面重叠」标注）
@@ -66,15 +78,15 @@
 
 ### 导航单源收尾
 
+Buildroot 后续阅读和模拟卷末尾的翻页检查已并入[专题返回路径](005-reading-paths.md)。
+
 - [ ] **P1** scripts/build_pdf.py 的 LEARNING_ORDER 改为读 project.config.ts 同源数据（现存最后一份手写副本，仍是老 12 卷清单）
 - [ ] **P2** 编号体系统一：linux-basics 全局章号 vs 各卷重启、rootfs/08_nfs_bindmount 命名、driver 尾部子卷无编号（op_plan/03 §四）
-- [ ] **P2** 「继续学习」链理顺：buildroot 下一站改指 project；emu 卷 DocNavCards 越界跳 driver 的 bug
 - [ ] **P2** 卷 index 组织风格统一到 ChapterNav 组件
 - [ ] **P2** linux-basics 7 个子目录补 index.md（#71 根因）
 
 ### 杂项
 
-- [ ] **P1** buildroot/index.md 外链改组织仓库（现指个人 fork Charliechen114514/imx-forge）
 - [ ] **P2** document/engineering/ci/index.md 触发矩阵按实测修（现称「不设 Release workflow」，实际 release.yml/docker-publish.yml 已存在）
 - [ ] **P3** debug 卷补两篇排查专题：常见构建失败排查（kernel/13 部分覆盖）、rootfs 挂载失败排查（rootfs/05 部分覆盖；原 D1 待办收编）
 
@@ -84,7 +96,8 @@
 
 ### 项目梯队（依赖就绪度排序，取代 #94 原顺序）
 
-- [ ] **P1** B1 nightlight 自感应小夜灯（依赖全就绪；含 headless 变体回应 #95 开放问题）
+原 B1 自感应小夜灯和无图形界面示例的选择一起见[无屏小夜灯](003-nightlight.md)。
+
 - [ ] **P1** C1 touch-paint 触摸画板（host-mouse 桥已验证 evdev→Qt 全链）
 - [ ] **P2** C3 sensor-dashboard 仪表盘（旗舰前置）
 - [ ] **P2** A2 level-tool / B2 knock-detector（卡 icm20608 数据面）
@@ -92,8 +105,7 @@
 
 ### 打包与部署
 
-- [ ] **P1** 应用打包通道：把 B1 或 C1 做成第一个真实 buildroot package（Config.in + .mk），开机自启进镜像；产出《一个应用从源码到进产品镜像》教程
-- [ ] **P2** 无 GUI system demo 决策（建议 B1 拆 headless 变体）
+原计划从小夜灯和触摸画板中选第一个 Buildroot 包。当前草案以小夜灯为例，软件包、开机启动和配套教程统一见[镜像交付](004-project-image.md)。
 
 ### 工作流专栏收尾
 
@@ -210,6 +222,10 @@
 ---
 
 ## 八、已完成归档（证据可查）
+
+### 2026-12 复核
+
+- [x] **P1** Buildroot 卷首页的扩展目录说明已指向组织仓库，见[现有链接](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/blob/6bddf1a/document/tutorial/buildroot/index.md#L44)。本次只核对链接目标。
 
 ### 里程碑
 
