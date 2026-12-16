@@ -3,7 +3,7 @@ import { defineProject } from './site/.vitepress/config/schema'
 export default defineProject({
   name: 'imx-forge',
   title: { 'zh-CN': 'IMX-Forge的教程文档' },
-  description: { 'zh-CN': 'IMX-Forge，专注于IMX6ULL的教程文档网站' },
+  description: { 'zh-CN': '从单片机到嵌入式 Linux，写给会用 C 做单片机开发、第一次接触 Linux 的读者。' },
   base: '/imx-forge/',
   copyright: 'Copyright © 2026 Charliechen - 保留所有权利',
 
@@ -34,16 +34,16 @@ export default defineProject({
           {
             title: '快速上手',
             links: [
-              { text: '学习路线图', link: '/tutorial/start/00_roadmap' },
+              { text: '从单片机到嵌入式 Linux', link: '/tutorial/start/00_roadmap' },
               { text: 'Docker 一键环境', link: '/tutorial/start/06_docker_basics' },
-              { text: '没有板子？QEMU 直启', link: '/tutorial/emu/01_why_emulation' },
+              { text: '已有镜像？用 QEMU 启动', link: '/tutorial/emu/05_toolchain' },
               { text: '硬件清单与接线', link: '/tutorial/start/03_hardware_quick_reference' },
             ],
           },
           {
             title: '环境与基础',
             links: [
-              { text: 'Linux 基础预备营', link: '/tutorial/linux-basics/' },
+              { text: '按需补习 Linux 命令', link: '/tutorial/linux-basics/' },
               { text: 'Docker 教程', link: '/tutorial/start/06_docker_basics' },
               { text: '开发环境配置', link: '/tutorial/workflow/' },
             ],
@@ -89,6 +89,7 @@ export default defineProject({
           {
             title: '全部教程',
             links: [
+              { text: '教材目录与编写进度', link: '/todo/catalog' },
               { text: '7 个学习分区总览', link: '/tutorial/' },
               { text: '来稿与投稿', link: '/tutorial/contrib/' },
             ],
@@ -124,6 +125,7 @@ export default defineProject({
           { text: 'CI/CD', link: '/engineering/ci/' },
           { text: '发布流程', link: '/engineering/release/' },
           { text: '开发指南', link: '/engineering/development/' },
+          { text: '教材目录与编写进度', link: '/todo/catalog' },
           { text: '待办清单', link: '/todo/' },
         ],
       },
@@ -172,9 +174,9 @@ export default defineProject({
         // 不拥有物理目录:总览页是跨目录精选,侧栏入口手工列出。
         dirs: [],
         links: [
-          { text: '学习路线图', link: '/tutorial/start/00_roadmap' },
+          { text: '从单片机到嵌入式 Linux', link: '/tutorial/start/00_roadmap' },
           { text: 'Docker 一键环境', link: '/tutorial/start/06_docker_basics' },
-          { text: '没有板子？QEMU 直启', link: '/tutorial/emu/01_why_emulation' },
+          { text: '已有镜像？用 QEMU 启动', link: '/tutorial/emu/05_toolchain' },
           { text: '硬件清单与接线', link: '/tutorial/start/03_hardware_quick_reference' },
           { text: '首次上电验收', link: '/tutorial/start/05_first_boot_check' },
           { text: '全部教程总览', link: '/tutorial/' },
@@ -271,39 +273,39 @@ export default defineProject({
     },
   ],
 
-  // 首页「从哪开始」三条路径:按读者手上的条件分流,替代原来 9 张同重特性卡里的前排。
+  // 先按读者要做的事选择入口，开发板和模拟器的区别留在实验中说明。
   // 卡片高度有限,desc 控制在两行内;cta 是卡片底部的行动文案。
   homeStartPaths: [
     {
-      tag: '零基础',
-      title: '先补 Linux 底子',
-      desc: '38 篇 Ubuntu 实用教程,从命令行到交叉编译,学完能独立看懂后面每一条命令。',
-      link: '/tutorial/linux-basics/',
-      cta: '从 Linux 基础开始',
-    },
-    {
-      tag: '手上有板子',
-      title: '先把系统跑起来',
-      desc: '对硬件接口、装工具链、烧第一版镜像,再按顺序走 U-Boot、内核、rootfs。',
+      tag: '第一次学 Linux',
+      title: '谁在等我输入命令？',
+      desc: '从一段串口记录辨认登录提示，再看怎样给 ARM 编译一个 C 程序。',
       link: '/tutorial/start/00_roadmap',
-      cta: '看学习路线图',
+      cta: '从第一课开始',
     },
     {
-      tag: '还没有板子',
-      title: 'QEMU 上先跑通',
-      desc: 'Docker 起工具链,QEMU 模拟 i.MX6ULL 板级,没有硬件也能跟完整条主线。',
-      link: '/tutorial/emu/01_why_emulation',
-      cta: '走模拟路线',
+      tag: '想做项目',
+      title: '做一个光照计',
+      desc: '先在电脑上用模拟数据调试 Qt 界面，再接入板载光照传感器。',
+      link: '/tutorial/project/light-meter/',
+      cta: '看项目需要什么',
+    },
+    {
+      tag: '已有开发环境',
+      title: '从源码构建系统',
+      desc: '查构建命令、生成的镜像和启动步骤。遇到问题按现象查找原因。',
+      link: '/QUICK_START',
+      cta: '查看快速开始',
     },
   ],
 
   // 首页七个学习分区紧凑列表:一行一个分区,篇数是各分区物理目录下 .md 的实际计数
   // (快速上手跨目录精选,按入口数写)。目录增删后要回来更新这里的数字。
   homeSections: [
-    { no: '01', title: '快速上手', desc: '三条最短路径:有板、没板、已配好环境,各走一条。', count: '5 个入口', link: '/tutorial/#快速上手' },
-    { no: '02', title: '环境与基础', desc: 'Linux 底子,加一套开箱即用的开发环境。', count: '45 篇', link: '/tutorial/#环境与基础' },
-    { no: '03', title: '系统构建', desc: '工具链、U-Boot、内核、rootfs、Buildroot 到整机启动。', count: '94 篇', link: '/tutorial/#系统构建' },
-    { no: '04', title: '驱动与实战', desc: '字符设备到 pinctrl/GPIO,收口到 light-meter 项目。', count: '128 篇', link: '/tutorial/#驱动与实战' },
+    { no: '01', title: '快速上手', desc: '从串口记录认识 Linux，选择适合自己的第一次实验。', count: '5 个入口', link: '/tutorial/#快速上手' },
+    { no: '02', title: '环境与基础', desc: '按需查阅 Linux 命令和开发环境配置。', count: '45 篇', link: '/tutorial/#环境与基础' },
+    { no: '03', title: '系统构建', desc: '用 U-Boot 引导内核，用 Buildroot 生成根文件系统。', count: '94 篇', link: '/tutorial/#系统构建' },
+    { no: '04', title: '驱动与实战', desc: '通过驱动控制板载设备，把光照读数显示在应用里。', count: '128 篇', link: '/tutorial/#驱动与实战' },
     { no: '05', title: '模拟与调试', desc: '没有板子怎么跑,跑不通怎么查。', count: '14 篇', link: '/tutorial/#模拟与调试' },
     { no: '06', title: '烧录与进阶', desc: '镜像写进 SD 卡或 eMMC,构建流程工程化。', count: '16 篇', link: '/tutorial/#烧录与进阶' },
     { no: '07', title: '速查与参考', desc: '命令、参数、第三方组件,不按顺序读。', count: '6 篇', link: '/tutorial/#速查与参考' },
@@ -311,15 +313,15 @@ export default defineProject({
 
   // 首页学习路线图:阶段卡 + 状态徽标 + 章数。
   homeRoadmap: {
-    title: '学习路线图',
+    title: '各分区编写进度',
     next:
-      '推荐顺序:快速上手 → 环境与基础 → 系统构建 → 驱动与实战。模拟与调试、烧录与进阶可按需穿插;没有板子的朋友从「快速上手」里的 QEMU 直启进入即可。速查与参考随时翻。',
+      '这里按资料类别展示编写进度。第一次学 Linux 的读者从快速上手开始，遇到具体问题再查对应分区。',
     stages: [
       {
         no: '阶段 1',
         name: '快速上手',
         dir: 'getting-started',
-        desc: '三条最短路径:有板走硬件速查与首启验收,无板走 Docker + QEMU 直启,已配环境直接进系统构建。',
+        desc: '读一段串口记录，辨认谁在接收命令，记下内核版本和处理器架构。',
         status: 'done',
         link: '/tutorial/#快速上手',
       },
@@ -335,7 +337,7 @@ export default defineProject({
         no: '阶段 3',
         name: '系统构建',
         dir: 'system-build',
-        desc: '工具链与入门准备 → U-Boot 移植 → 主线内核 → BusyBox 手搓 rootfs → Buildroot 工程化 → 完整系统实战启动。',
+        desc: '按本仓配置构建引导程序和内核。Buildroot 负责根文件系统，手工组装 BusyBox 的过程供选读。',
         status: 'done',
         link: '/tutorial/#系统构建',
       },
@@ -389,6 +391,6 @@ export default defineProject({
   favicon: '/imx-forge/Awesome-Embedded.ico',
 
   homeBanner: {
-    'zh-CN': '新手必读：不知道从哪里开始？请先查看 <a href="/imx-forge/tutorial/start/00_roadmap">学习路线图</a>，了解嵌入式Linux的学习路径和项目结构。',
+    'zh-CN': '会写单片机程序，第一次学 Linux？从<a href="/imx-forge/tutorial/start/00_roadmap">一段串口记录</a>开始。',
   },
 })

@@ -4,7 +4,7 @@ title: 从 0 开始：安装交叉编译工具链
 
 # 从 0 开始：安装交叉编译工具链
 
-> 这是 start 卷的第二篇。上一篇咱们把学习路线捋清了，这一篇解决整条构建链的第一个环节：编译器从哪来。您将亲手安装一套独立于厂商 SDK 的 ARM 交叉编译工具链(Arm GNU Toolchain 15.2)并配进 PATH，下一篇再把主机依赖补齐。工具链不就位，后面的 U-Boot、内核、根文件系统一步都动不了。
+> 上一篇咱们在[串口记录](00_roadmap.md)里读到了 `armv7l`。这次要在开发电脑上编一个给这块 32 位 ARM 板子运行的 C 程序。咱们会装好交叉编译器，用它生成 ARM 程序，再用 `file hello` 核对目标架构。手边没板子也能做完这一步。
 
 ::: tip 前置知识 · 环境
 - 会基本的 Linux 命令行操作(nano 编辑、tar 解压、环境变量)。交叉编译的概念背景想系统补课的话，[Linux 基础第 35 章](../linux-basics/07-devtools/ch35-crosscompile.md)有整章展开，目标三元组的逐段拆解就在那里
@@ -217,7 +217,7 @@ file hello
 hello: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, for GNU/Linux 3.2.0, with debug_info, not stripped
 ```
 
-ELF 32-bit、ARM,说明咱们这份产物确实是 ARM 机器码，交叉编译的链路全程通畅。它在 x86 主机上跑不起来——x86 内核不认 ARM 的 ELF 头，这是正常现象，不是咱们编错了。
+把 `ELF 32-bit` 和 `ARM` 与上次记下的 `armv7l` 对照，处理器架构符合预期。这里检查的是编译出的文件。程序能否在板子上运行，还取决于系统能否找到它需要的加载器和库。
 
 ::: warning 未实测标注
 hello 放到实际的板子上运行这一步，本环境验证不了(笔者手头是 x86 主机，没有连着的 i.MX6ULL)。另外产物是动态链接的，板端根文件系统里得有 ARM 版 libc 才跑得起来；本篇以 file 命令确认产物架构为验证终点。

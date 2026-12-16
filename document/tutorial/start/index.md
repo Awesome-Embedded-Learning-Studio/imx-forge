@@ -2,12 +2,12 @@
 title: 入门准备
 ---
 
-<PageHeader icon="👋" title="入门准备" description="欢迎开始你的嵌入式 Linux 之旅" />
+<PageHeader title="入门准备" description="第一次接触 Linux，从串口记录开始。准备编译程序时，再选择开发环境。" />
 
 ## 章节
 
 <ChapterNav>
-  <ChapterLink num="00" href="00_roadmap">学习路线图 —— 嵌入式Linux是什么？</ChapterLink>
+  <ChapterLink num="00" href="00_roadmap">从单片机到嵌入式 Linux：串口里报错了，还能登录吗？</ChapterLink>
   <ChapterLink num="01" href="01_start_from_toolchain">工具链安装 —— ARM GNU Toolchain 15.2</ChapterLink>
   <ChapterLink num="02" href="02_env_init_guide">环境初始化指南</ChapterLink>
   <ChapterLink num="03" href="03_hardware_quick_reference">板子硬件接口速查表</ChapterLink>
@@ -33,8 +33,8 @@ title: 入门准备
 这是嵌入式 Linux 开发之旅的第一步。完成工具链安装后，您就具备了交叉编译的能力。
 :::
 
-::: info 前置要求
-您需要已安装 Ubuntu 22.04+ 或 WSL2、具有 sudo 权限，并会基本的命令行操作
+::: info 什么时候需要 Linux 环境？
+读第一篇的串口记录不用装软件。准备在电脑上动手编译时，可以用 Ubuntu 或 [Windows 下的 WSL2](../linux-basics/01-environment/ch01-wsl2.md)。安装工具可能需要管理员权限。
 :::
 
 ::: details 延伸阅读

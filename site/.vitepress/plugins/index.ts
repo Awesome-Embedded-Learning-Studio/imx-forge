@@ -10,6 +10,20 @@ import { stepsPlugin } from './steps-plugin'
 import { mermaidPlugin } from './mermaid-plugin'
 
 export function resolvePlugins(md: MarkdownIt, config: ProjectConfig): void {
+  // 进度跟随仓库里的 Markdown，站点上只读，不改变其他教程的列表。
+  md.core.ruler.after('inline', 'todo-checklist', state => {
+    if (!state.env.relativePath?.startsWith('todo/')) return
+    state.tokens.forEach((token, i) => {
+      if (token.type !== 'inline' || state.tokens[i - 2]?.type !== 'list_item_open') return
+      const text = token.children?.[0]
+      const match = text?.type === 'text' && text.content.match(/^\[([ xX])\] /)
+      if (!text || !match) return
+      const box = new state.Token('html_inline', '', 0)
+      box.content = `<input type="checkbox" disabled${match[1] === ' ' ? '' : ' checked'}> `
+      text.content = text.content.slice(match[0].length)
+      token.children!.unshift(box)
+    })
+  })
   md.use(languageAliasPlugin)
   if (config.plugins.cppTemplateEscape) {
     cppTemplateEscapePlugin(md)
