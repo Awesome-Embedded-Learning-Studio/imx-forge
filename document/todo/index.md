@@ -1,5 +1,7 @@
 # imx-forge 待办
 
+**[浏览教材目录与编写进度](catalog.md)** · [逐节更新 Markdown 清单](imx-forge-教程目录.md) · [查看任务状态](todo.md#首批教学待办)
+
 ## 终点
 
 到 2027 年 12 月 8 日，imx-forge 交付一套可从源码复建的 i.MX6ULL 嵌入式 Linux 系统和一组可独立跟做、也能装入同一份镜像的工程项目。读者能按同版教程构建并启动系统，选一个项目完成改动，重建镜像并复验。教程分别写明 i.MX6ULL 开发板和 QEMU 各自验证了什么，并附可复做的步骤和运行记录。
@@ -34,4 +36,4 @@
 
 ## 维护约定
 
-按 [AELS 待办模板](https://github.com/Awesome-Embedded-Learning-Studio/aels-standard/tree/097a79b/todo)组织索引。任务状态只改总表，阶段或现有材料变化时再更新本页。年度目标变化时同步总站规划。
+按 [AELS 待办模板](https://github.com/Awesome-Embedded-Learning-Studio/aels-standard/tree/097a79b/todo)组织索引。写完小节只更新目录里的勾选和正文链接。实验记录附在专题验收项后，任务状态只改总表。阶段或现有材料变化时再更新本页。年度目标变化时同步总站规划。

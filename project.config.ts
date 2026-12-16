@@ -89,6 +89,7 @@ export default defineProject({
           {
             title: '全部教程',
             links: [
+              { text: '教材目录与编写进度', link: '/todo/catalog' },
               { text: '7 个学习分区总览', link: '/tutorial/' },
               { text: '来稿与投稿', link: '/tutorial/contrib/' },
             ],
@@ -124,6 +125,7 @@ export default defineProject({
           { text: 'CI/CD', link: '/engineering/ci/' },
           { text: '发布流程', link: '/engineering/release/' },
           { text: '开发指南', link: '/engineering/development/' },
+          { text: '教材目录与编写进度', link: '/todo/catalog' },
           { text: '待办清单', link: '/todo/' },
         ],
       },

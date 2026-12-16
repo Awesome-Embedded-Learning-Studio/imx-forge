@@ -15,6 +15,8 @@ estimated_effort: medium
 
 [回到教学待办](todo.md#首批教学待办) · [项目选题 #94](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/issues/94) · [无屏示例讨论 #95](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/issues/95)
 
+编写进度：[处理输入](imx-forge-教程目录.md#让应用处理真实输入) / [驱动与光控](imx-forge-教程目录.md#写驱动做一盏小夜灯)
+
 读者先写一个可以在电脑上运行的判断函数，再逐步换输入和输出。每次只换一端，出错时能用前一步已经验证过的输入重试。
 
 ## Current Assets
