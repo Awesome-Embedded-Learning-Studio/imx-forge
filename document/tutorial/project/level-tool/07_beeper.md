@@ -7,9 +7,9 @@ title: 蜂鸣器：从 GPIO 到 /dev/beep，一个字节的教训
 ::: info 本节您将学到
 - `IBeeper` 接口只有 `open()` 和 `set_on()`，`BeeperOptions` 里只有一个设备节点路径，您一眼就能看完。
 - `MockBeeper` 不出声，只把开关状态记在成员里，主窗口画灯用的是它自己的报警标志。
-- 板上后端 `Beep` 用 `O_WRONLY` 打开 `/dev/beep`，每次只写一个字节，析构时写一次静音。
+- 板端后端 `Beep` 用 `O_WRONLY` 打开 `/dev/beep`，每次只写一个字节，析构时写一次静音。
 - 驱动按数值比较那个字节，`0x00` 响、`0x01` 停，字符 `0` 会被当成非法值回 `-EINVAL`，`echo` 多带的换行也会被回。
-- “灯红没声”那次排查走过的顺序：接住返回值、看 dmesg、对照驱动源码，您以后写设备节点没反应可以照着走。
+- “灯红没声”的排查记录走了三步，您以后写设备节点没反应可以照着走：第一步看到灯红没声的现象，第二步发现当时没检查 `set_on()` 的返回值，第三步对照驱动源码看到 `BEEP_ON` 是数值 0。
 :::
 
 ::: tip 前置知识
@@ -40,7 +40,13 @@ class IBeeper {
 } // namespace imxforge
 ```
 
-`open()` 和您在 IMU 那边见过的是同一个约定，用之前打开一次，可以反复调。`set_on()` 传 `true` 响、传 `false` 停，返回的 `std::expected` 里不带值，只有成功或者一个 `DeviceError`。错误码在 `device.h` 里一共三种，`to_string()` 把它转成界面要显示的文字。`NotOpen` 是没打开就写，转出来是 `not open`。`Unavailable` 是节点不存在或者打不开，转出来是 `device unavailable`。`Io` 是写的字节数不对，转出来是 `io error`。您在界面上看到的“蜂鸣器不可用: io error”，最后那几个字就是从这来的。
+`open()` 和您在 IMU 那边见过的是同一个约定，用之前打开一次，可以反复调。`set_on()` 传 `true` 响、传 `false` 停，返回的 `std::expected` 里不带值，只有成功或者一个 `DeviceError`。错误码在 `device.h` 里一共三种，`to_string()` 把它们转成界面要显示的文字，您看：
+
+- `NotOpen` 是没打开就写，您在界面上看到的是 `not open`。
+- `Unavailable` 是节点不存在或者打不开，您在界面上看到的是 `device unavailable`。
+- `Io` 是写的字节数不对，您在界面上看到的是 `io error`。
+
+您在界面上看到的“蜂鸣器不可用: io error”，最后那几个字就是从 `Io` 来的。
 
 `BeeperOptions` 只有一个字段 `dev`，默认 `/dev/beep`。您看 `factory.cpp` 里的 `make_beeper()`，它拿这个字段决定造哪个后端，`Backend::Auto` 时用 `access()` 看节点在不在，在就造 `Beep`，不在退回 `MockBeeper`。主窗口调它没传选项，用的就是默认节点。
 
@@ -60,9 +66,9 @@ std::expected<void, DeviceError> MockBeeper::set_on(bool on) {
 }
 ```
 
-它不碰任何硬件。`open()` 把 `m_open` 置真、`m_on` 清零，`set_on()` 把布尔值抄进 `m_on`，没打开就写会回 `NotOpen`，和板上后端守同一个约定。头文件给它留了一个 `is_on()`，注释说界面读它画虚拟蜂鸣器。您翻 `mainwindow.cpp` 会发现主窗口没有调 `is_on()`，画灯用的是它自己的 `m_beepOn`，也就是上一章讲的“报警决定变了才动蜂鸣器”那个标志。所以 `MockBeeper` 现在的用处是让接口在电脑上有一个能打开、能写入不报错的对象，状态记了，但没人读。
+它不碰任何硬件。`open()` 把 `m_open` 置真、`m_on` 清零，`set_on()` 把布尔值抄进 `m_on`，没打开就写会回 `NotOpen`，和板端后端守同一个约定。头文件留着 `is_on()`，注释写明 level-tool 的指示灯用的是主窗口自己记的命令值，没有读它。您翻 `mainwindow.cpp` 会发现主窗口没有调 `is_on()`，画灯用的是它自己的 `m_beepOn`，也就是上一章讲的“报警决定变了才动蜂鸣器”那个标志。所以 `MockBeeper` 现在的用处是让接口在电脑上有一个能打开、能写入不报错的对象，状态记了，但没人读。
 
-## 板上后端 Beep：打开、写一个字节、退出时静音
+## 板端后端 Beep：打开、写一个字节、退出时静音
 
 `device/real/beep.cpp` 是这一章的主角，整个文件您看一遍，省略了 `#include` 和 `namespace` 那几行：
 
@@ -92,14 +98,12 @@ std::expected<void, DeviceError> Beep::set_on(bool on) {
     if (m_fd < 0) return std::unexpected{DeviceError::NotOpen};
 
     // 驱动 (15_tutorial_beep) 比的是字节值: BEEP_ON = 0, BEEP_OFF = 1, 是数字不是字符。
-    // 写 '0' (0x30) 会被当成非法值回 -EINVAL。教程 04 章的测试说明写的是字符, 和源码不符, 以源码为准。
+    // 写 '0' (0x30) 会被当成非法值回 -EINVAL。教程 04 章的测试说明曾经写成字符, 2026-12-18 按源码改正。
     const char cmd = on ? '\x00' : '\x01';
     if (::write(m_fd, &cmd, 1) != 1) return std::unexpected{DeviceError::Io};
     return {};
 }
 ```
-
-注释里说“教程 04 章的测试说明写的是字符”，那是写注释时的情况，现在教程已经改过来了，您看到的是改过以后的版本，排查的经过放在后面一节。
 
 您看 `open()` 用的是 `O_WRONLY`，因为驱动的 `file_operations` 里只有 `open`、`release`、`write` 三个函数，没有 `read`，打开成只读或者读写都没有意义。打开失败 `m_fd` 小于 0，回 `Unavailable`，界面上就是“蜂鸣器不可用: device unavailable”。已经打开过再调 `open()`，它把旧的 fd 关掉重开，和 IMU 后端一样的做法。
 
@@ -109,14 +113,14 @@ std::expected<void, DeviceError> Beep::set_on(bool on) {
 
 ## 驱动另一头收的是什么
 
-蜂鸣器驱动在 `driver/15_tutorial_beep/alpha-board/beep_driver.c`，咱们只看和那个字节有关的两个地方。头文件下面的定义：
+蜂鸣器驱动在 `driver/15_tutorial_beep/alpha-board/beep_driver.c`，这是仓库里驱动源码的目录，序号和教程卷号（driver/04）不是一回事。咱们只看和那个字节有关的两个地方。头文件下面的定义：
 
 ```c
 static const u8  BEEP_ON  = 0;
 static const u8  BEEP_OFF = 1;
 ```
 
-`write` 的实现：
+`write` 的实现，咱们看它怎么比：
 
 ```c
 static ssize_t beep_write(struct file *filp, const char __user *buf,
@@ -151,9 +155,11 @@ static ssize_t beep_write(struct file *filp, const char __user *buf,
 }
 ```
 
-您跟着函数走。`count != 1` 直接回 `-EINVAL`，所以一次必须正好写一个字节，这就是 `echo` 不能用的原因，`echo` 会在末尾多带一个换行，变成两个字节。然后 `copy_from_user` 从 `buf` 抄一个字节进 `val`，类型是 `u8`。接下来的两个 `if` 比的是数值，`val` 等于 0 走响的分支，等于 1 走停的分支，别的值一律 `-EINVAL`。字符 `0` 的编码是十六进制 0x30，和 0、1 都不相等，所以被回绝。
+您跟着函数走。`count != 1` 直接回 `-EINVAL`，所以一次必须正好写一个字节，这就是 `echo` 不能用的原因，`echo` 会在末尾多带一个换行，变成两个字节。然后 `copy_from_user` 从 `buf` 抄一个字节进 `val`，类型是 `u8`。接下来的两个 `if` 比的是数值，`val` 等于 0 走响的分支，等于 1 走停的分支，别的值一律 `-EINVAL`。字符 `0` 的编码是十六进制 0x30，和 0、1 都不相等，所以驱动回绝。
 
-极性也在这个函数里。响的那个分支调的是 `gpiod_set_value(dev->gpio, 0)`，日志写的是 `GPIO set to LOW`，也就是说这块板子的蜂鸣器在引脚拉低的时候响，拉高的时候停。设备树里 `beep-gpios` 标的是 `GPIO_ACTIVE_HIGH`，逻辑值和物理电平一致，写 0 就是物理低电平。`probe` 函数里拿 GPIO 用的是 `GPIOD_OUT_HIGH`，开机默认拉高，所以驱动一加载蜂鸣器是静音的，`remove` 函数卸载时也写一次 `OFF`。极性和设备树怎么对应，驱动教程里专门有一章，您点参考资料里那条链接。还有一处您要记住，两个 `pr_info` 都在成功的分支里，回 `-EINVAL` 的路径上一行日志都没有。以后写设备节点没反应，`dmesg` 里连一行 `beep:` 都没有，就说明数据根本没走到分支里，问题出在字节数或者字节值上。
+极性也在这个函数里。响的那个分支调的是 `gpiod_set_value(dev->gpio, 0)`，日志写的是 `GPIO set to LOW`，也就是说蜂鸣器在引脚拉低的时候响，拉高的时候停。设备树里 `beep-gpios` 标的是 `GPIO_ACTIVE_HIGH`，逻辑值和物理电平一致，写 0 就是物理低电平。`probe` 函数里拿 GPIO 用的是 `GPIOD_OUT_HIGH`，开机默认拉高，所以驱动一加载蜂鸣器是静音的，`remove` 函数卸载时也写一次 `OFF`。极性和设备树怎么对应，驱动教程里专门有一章，您点参考资料里讲 GPIO 极性的一篇。
+
+两个 `pr_info` 都在成功的分支里，回 `-EINVAL` 的路径上一行日志都没有。以后您写设备节点没反应，`dmesg` 里没有 `beep: ON`，也没有 `beep: OFF`，就说明数据根本没走到分支里，问题出在字节数或者字节值上。
 
 ## 灯红没声：一个字节的排查记录
 
@@ -161,7 +167,7 @@ static ssize_t beep_write(struct file *filp, const char __user *buf,
 
 现象是这样的。您把水平仪用 `--real` 跑起来，把板子歪过 5°，右栏蜂鸣器灯变红、文字写着“响”，状态栏也是“● 报警”，但是没有声音。读数和报警都对，说明算法层和界面没问题，问题在从 `set_on()` 到蜂鸣器之间的某一段。
 
-当时那版代码没看 `set_on()` 的返回值，驱动把错误报回来没人理，灯照样变红。改法有两处，咱们分开说。第一处是在 `onSampleTick()` 里接住它，上一章贴过完整的函数，这里只看接错误的几行：
+当时那版代码没看 `set_on()` 的返回值，驱动把错误报回来没人理，灯照样变红。改法有两处，咱们分开说。第一处是在 `onSampleTick()` 里检查 `set_on()` 的返回值，上一章贴过完整的函数，这里只看接错误的几行：
 
 ```cpp
     if (alarm != m_beepOn) {
@@ -176,9 +182,9 @@ static ssize_t beep_write(struct file *filp, const char __user *buf,
         updateBeepLamp();
 ```
 
-后面设置状态栏的几行省略了。您注意改完以后灯不再白白变红，文字变成“蜂鸣器不可用: io error”。`io error` 是 `DeviceError::Io` 转出来的，对应 `set_on()` 里 `write` 返回值不等于 1 的分支，也就是说驱动拒绝了这次写。咱们再看内核日志。驱动每次成功都会打一行 `beep: ON (GPIO set to LOW)`，而 `dmesg` 里没有它。按上一节说的，失败的路径不打日志，所以写进去的字节要么字节数不对，要么值不对。后端一次只写一个字节，字节数没问题，剩下的就是值。
+后面设置状态栏的几行省略了。您注意改完以后灯不再白白变红，文字变成“蜂鸣器不可用: io error”。`io error` 是 `DeviceError::Io` 转出来的，对应 `set_on()` 里 `write` 返回值不等于 1 的分支，也就是说驱动回绝了写入。
 
-然后笔者打开驱动源码对着看，`BEEP_ON` 和 `BEEP_OFF` 是 `u8` 常量 0 和 1，`beep_write` 比的是数值。那版后端照着驱动教程 04 章的测试说明写，送进去的是字符 `0`，也就是 0x30。教程里那句话把方向写反了，说送字符才对、送数字不对，和驱动源码正好相反。第二处改法就是后端 `set_on()` 改成写 `'\x00'` 和 `'\x01'`，也就是您在上面看到的 `beep.cpp`，教程 04 章的测试命令也改成了 `printf '\x00' > /dev/beep`，那条说明重写了。改完以后板子上再试，歪过 5° 蜂鸣器响，放平停。写设备节点一定要看返回值，不然驱动回绝了您都不知道。文档也会写错，驱动源码和它打印出来的日志才是对照的依据，查到以后文档也要跟着改。
+然后笔者打开驱动源码对着看，`BEEP_ON` 和 `BEEP_OFF` 是 `u8` 常量 0 和 1，`beep_write` 比的是数值。那版后端照着蜂鸣器驱动教程的[编译测试与调试](../../driver/04_beep_driver/04_build_and_test.md)一篇写，送进去的是字符 `0`，也就是 0x30。那篇教程里当时把方向写反了，说送字符才对、送数字不对，和驱动源码正好相反。第二处改法就是后端 `set_on()` 改成写 `'\x00'` 和 `'\x01'`，也就是您在上面看到的 `beep.cpp`。同一篇教程里的测试命令也改成了 `printf '\x00' > /dev/beep`，背后的说明也一起改了。改完以后板子上再试，歪过 5° 蜂鸣器响，放平停。写设备节点一定要看返回值，不然驱动回绝了您都不知道。文档也会写错，驱动源码才是对照的依据，查到以后文档也要跟着改。
 
 ## 上手:在板子上听 /dev/beep
 
@@ -208,31 +214,31 @@ printf '0' > /dev/beep
 printf '\x00' > /dev/beep
 ```
 
-蜂鸣器响了。`\x00` 是 `printf` 的转义写法，它往标准输出写的是一个值为 0 的字节，没有别的字符。您看一下内核日志 `dmesg | tail`，笔者今天的记录里有 `beep: ON (GPIO set to LOW)` 这行。再送数值 1 让它停，`printf '\x01' > /dev/beep`，驱动的另一个分支把引脚拉高，按源码日志里会多一行 `beep: OFF (GPIO set to HIGH)`，这条日志笔者今天没有单独记，您看一眼就行。
+蜂鸣器响了。`\x00` 是 `printf` 的转义写法，它往标准输出写的是一个值为 0 的字节，没有别的字符。您看一下内核日志 `dmesg | tail`，笔者今天的记录里能看到 `beep: ON (GPIO set to LOW)`。再送数值 1 让它停，`printf '\x01' > /dev/beep`，驱动的另一个分支把引脚拉高，按源码日志里会多一行 `beep: OFF (GPIO set to HIGH)`，`beep: OFF` 的日志笔者今天没有单独记，您看一眼就行。
 
-最后跑程序。板上的启动脚本 `/root/level-tool.sh` 会加载驱动、设好 `linuxfb` 的环境变量再起程序，您直接跑它。把板子横滚歪过 5°，蜂鸣器响、灯红、状态栏“● 报警”，放平就停。笔者今天录了一段 15.5 秒的视频，下面这段 GIF 截的是 3.0 到 6.2 秒：
+最后跑程序。板上的启动脚本 `/root/level-tool.sh` 会加载驱动、设好 `linuxfb` 的环境变量再起程序，您直接跑它。把板子横滚歪过 5°，蜂鸣器响、灯红、状态栏“● 报警”，放平就停。笔者今天录了一段 15.5 秒的视频，下面的 GIF 截的是 3.0 到 6.2 秒：
 
 ![您会看到横滚 −13° 时报警、蜂鸣器响，放平后恢复](board-beep.gif)
 
 您对照 GIF 看。4 秒的画面横滚 −13.1°、俯仰 −2.5°，气泡顶到圆盘左边缘，内圈红，蜂鸣器灯红写着“响”。6 秒的画面俯仰 −0.1°、横滚 −0.3°，气泡归中，圈绿，蜂鸣器灭。音轨按每 0.5 秒算一次响度，3.5 到 5.5 秒比底噪高出三十分贝上下，就是蜂鸣器。
 
-您的完成检查：送字符 `0` 报 `Invalid argument`，送 `\x00` 响、`dmesg` 里有 `beep: ON (GPIO set to LOW)`，程序里歪过阈值会响、放平会停。
+您的完成检查：您送字符 `0`，看到 `Invalid argument`。送 `\x00`，听到响，`dmesg` 里有 `beep: ON (GPIO set to LOW)`。程序里歪过阈值会响，放平会停。
 
 ## 这一章容易出错的地方
 
-往节点里写了字符。现象是您在 shell 里看到 `write error: Invalid argument`，程序里蜂鸣器一行写着“蜂鸣器不可用: io error”，`dmesg` 里没有 `beep:` 的日志。原因是驱动按 `u8` 数值比较，字符 `0` 是 0x30，字符 `1` 是 0x31，两个分支都对不上。改法是用 `printf '\x00'` 和 `printf '\x01'`，C 代码里写 `'\x00'` 和 `'\x01'`。
+往节点里写了字符。现象是您在 shell 里看到 `write error: Invalid argument`，程序里蜂鸣器一行写着“蜂鸣器不可用: io error”，`dmesg` 里没有 `beep: ON`，也没有 `beep: OFF`。原因是驱动按 `u8` 数值比较，字符 `0` 是 0x30，字符 `1` 是 0x31，两个分支都对不上。改法是用 `printf '\x00'` 和 `printf '\x01'`，C 代码里写 `'\x00'` 和 `'\x01'`。
 
-用 `echo` 写节点。现象是您 `echo 0 > /dev/beep` 报 `Invalid argument`。原因是驱动要求 `count` 等于 1，`echo` 带换行是两个字节。换成 `echo -n 0` 少了换行，送的还是字符 0x30，按源码还是会被回绝。改法是 `printf '\x00' > /dev/beep`，一个字节，数值 0。
+用 `echo` 写节点。现象是您 `echo 0 > /dev/beep` 报 `Invalid argument`。原因是驱动要求 `count` 等于 1，`echo` 带换行是两个字节。换成 `echo -n 0` 少了换行，送的还是字符 0x30，按源码驱动还是回绝。改法是 `printf '\x00' > /dev/beep`，一个字节，数值 0。
 
-程序被强杀，蜂鸣器一直响。现象是响着的时候 `kill -9` 或者程序崩了，声音不停，这条是按代码推的，笔者没有故意试。原因是静音写在 `Beep` 的析构函数里，强制结束进程不会跑析构。改法是往节点写一次 `printf '\x01' > /dev/beep`，或者等驱动卸载时 `remove` 函数关它。
+程序被强杀，蜂鸣器一直响。现象是响着的时候 `kill -9` 或者程序崩了，声音不停，这个现象是按代码推的，笔者没有故意试。原因是静音写在 `Beep` 的析构函数里，强制结束进程不会跑析构。改法是往节点写一次 `printf '\x01' > /dev/beep`，或者等驱动卸载时 `remove` 函数关它。
 
-蜂鸣器响和停反了。现象是您送 0 不响、送 1 响。原因是 GPIO 极性和设备树的声明对不上，这块板子的蜂鸣器是低电平响。改法是对照设备树里 `beep-gpios` 的 `GPIO_ACTIVE_*` 标志和驱动里 `gpiod_set_value` 的值，驱动教程的极性章节讲得细。
+蜂鸣器响和停反了。现象是您送 0 不响、送 1 响。原因是 GPIO 极性和设备树的声明对不上，蜂鸣器是低电平响。改法是对照设备树里 `beep-gpios` 的 `GPIO_ACTIVE_*` 标志和驱动里 `gpiod_set_value` 的值，驱动教程的极性章节讲得细。
 
 ## 小结
 
-这一章咱们从设备层这头看到了 `/dev/beep` 另一头。`IBeeper` 只有 `open()` 和 `set_on()`，`MockBeeper` 记状态不出声，板上后端 `Beep` 用 `O_WRONLY` 打开节点，每次只写一个字节，析构时写一次静音。驱动那头 `count` 必须等于 1，字节按 `u8` 数值比较，0 响 1 停，开机默认拉高静音。
+这一章咱们从设备层这头看到了 `/dev/beep` 另一头。`IBeeper` 只有 `open()` 和 `set_on()`，`MockBeeper` 记状态不出声，板端后端 `Beep` 用 `O_WRONLY` 打开节点，每次只写一个字节，析构时写一次静音。驱动那头 `count` 必须等于 1，字节按 `u8` 数值比较，0 响 1 停，开机默认拉高静音。
 
-您看到的排查记录是这一章真正想留给您的东西。灯红没声，根因有两个：后端送了字符 `0`，驱动比的是数值。教程里的测试说明把方向写反了，后端照着写就错了。查的顺序是接住 `set_on()` 的返回值、看 `dmesg` 有没有成功的日志、对着驱动源码看它比的是什么。改法两处，后端写字节 `0x00` 和 `0x01`，主窗口把错误亮成“蜂鸣器不可用: 原因”，教程也改了过来。
+排查记录您可以照着走。灯红没声，根因有两个：后端送了字符 `0`，驱动比的是数值。教程里的测试说明把方向写反了，后端照着写就错了。查的顺序是：看到灯红没声的现象，发现当时没检查 `set_on()` 的返回值，再对着驱动源码看它比的是什么。改法有两处，后端改送字节 `0x00` 和 `0x01`，主窗口把错误亮成“蜂鸣器不可用: 原因”，教程也改了过来。
 
 到这儿为止，电脑上的 Mock 和板子上的蜂鸣器都通了。下一章咱们回到算法层，讲校准：零点到底是什么，按一下“校准置零”存了什么，`QSettings` 又把它放在哪个文件里。
 
@@ -249,5 +255,5 @@ printf '\x00' > /dev/beep
 
 <ChapterNav variant="sub">
   <ChapterLink href="06_mainwindow.md" variant="sub">← 06 主窗口：接线、状态栏与 Mock 接管</ChapterLink>
-  <ChapterLink href="08_calibration.md" variant="sub">08 校准：零点是什么，QSettings 怎么记住 →</ChapterLink>
+  <ChapterLink href="08_calibration.md" variant="sub">08 校准：零点是什么，QSettings 怎么存下来 →</ChapterLink>
 </ChapterNav>
