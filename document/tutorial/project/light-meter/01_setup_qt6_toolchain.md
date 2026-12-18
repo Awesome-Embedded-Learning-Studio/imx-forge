@@ -60,7 +60,7 @@ cmake --build build     # 这就是 build
 
 ## 一份最小 CMakeLists.txt
 
-下面这份是我们等会儿要亲手建的那个空白 Qt 程序的 `CMakeLists.txt`,也是 light-meter 那份 `examples/light-meter/CMakeLists.txt` 的核心骨架。light-meter 只是多了个 `USE_REAL_SENSOR` 开关,那个留到第 07 章讲。这里先把基础打牢。
+下面这份是我们等会儿要亲手建的那个空白 Qt 程序的 `CMakeLists.txt`,也是 light-meter 那份 `examples/light-meter/CMakeLists.txt` 的核心骨架。light-meter 只是多了一行 `add_subdirectory`,把 `examples/common` 里共用的设备层接进来,那个留到第 07 章讲。这里先把基础打牢。
 
 ```cmake
 cmake_minimum_required(VERSION 3.19)
@@ -262,7 +262,7 @@ Windows 上的第三个坑是生成器选错。`cmake -B build` 默认可能挑�
 
 你可能会想,弹个空白窗口至于讲这么多吗。说实话挺至于的。CMake 那两步走、target 这个概念、`find_package` 跟 `CMAKE_PREFIX_PATH` 怎么对上、C++ 标准号和编译器版本谁对应谁,这些不是装完就完的一次性知识,是后面每一章翻 `CMakeLists.txt` 都要默默读一遍的东西。这章把它们磨一遍,后面 light-meter 的构建脚本就不会有哪行是凭空冒出来的。
 
-回头看 light-meter 的 `examples/light-meter/CMakeLists.txt`,你现在应该能看懂除了 `USE_REAL_SENSOR` 那一段之外的每一行。剩下的那一段是编译期切换真机和 Mock 后端的开关,留到第 07 章讲,它搭的就是你这一章学的 `option`、`target_compile_definitions` 那几个机制,逃不掉的。
+回头看 light-meter 的 `examples/light-meter/CMakeLists.txt`,你现在应该能看懂除了 `add_subdirectory` 那一行之外的每一行。剩下那一行是把 `examples/common` 的设备层接进来,留到第 07 章讲。真机后端和 Mock 后端的切换已经不在 CMake 里了,同一个二进制编一次,启动时用 `--mock` 或 `--real` 选,这一章学的 `option` 和 `target_compile_definitions` 在那本书里派不上用场。
 
 下一章换口味,把源码里冒出来的中文和 `std::expected` 这个 C++23 新家伙一起讲透,期间你会亲手把 `/utf-8` 删掉、制造一次中文乱码,再加回来修好。
 

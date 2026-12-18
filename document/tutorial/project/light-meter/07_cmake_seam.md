@@ -1,121 +1,244 @@
 ---
-title: THE 接缝:一行 CMake 切后端
+title: THE 接缝:运行时切后端
 ---
 
-# THE 接缝:一行 CMake 开关,后端就换了
+# THE 接缝:设备层单独成库,后端在运行时切换
 
 ::: info 本节你将学到
-- light-meter 怎么靠一个 CMake `option` 在编译期切换 Mock 和真机两个后端
-- CMake 的 `option` / `target_sources` / `target_compile_definitions` 三件套,以及 C++ 里的 `#ifdef` 条件编译
-- 为什么这个开关放在编译期而不是运行期,host 和 target 隔离是什么意思
-- 为什么这套机制能砍这么深,第 03 章那个"把注入端口放基类"的决定在这里兑现回报
-- 那个 `override` 不继承默认参数的 C++ gotcha
+- 设备层怎么从 light-meter 里拎出来,单独编成一个静态库 `imx_forge_devices`,light-meter 用 `add_subdirectory` 两行接进来
+- 后端为什么从编译期开关挪到运行时:`backend_from_args` 读 `--mock` / `--real`,`make_light_sensor(Backend)` 工厂按后端造对象,`DeviceHandle::resolved` 告诉界面实际用的是哪个
+- 平台守卫还在,但换了位置:`if(NOT WIN32)` 藏在库的 CMakeLists 里,Windows 不编真机后端,那边 `--real` 退回 Mock
+- 为什么 Mock 的注入口从接口上撤了下来,只留在 `MockLightSensor` 上,界面拿 `resolved` 判断后再 `static_cast`
 :::
 
 ::: tip 前置知识
-- 第 03 章的 Sensor 抽象契约、第 04 章的 MockedSensor,这是被切换的两个后端
-- 第 01 章的 CMake 基础
+- 第 03 章的 `ILightSensor` 契约、第 04 章的 `MockLightSensor`,这是被切换的两个后端
+- 第 01 章的 CMake 基础,`add_library`、`target_link_libraries`、`add_subdirectory` 各自是什么意思
+- 第 02 章的 `std::expected`,工厂造出来的设备,`open()` 和 `read()` 都用它返回
 :::
 
-## 这一刀是整个桌面阶段的收口
+## 这一章是整个桌面阶段的收口
 
-前面六章我们做的事,可以一句话总结:在桌面上用 MockedSensor 把 light-meter 整条软件链路调到完美。UI、状态机、自绘折线、CSV 导出,全跑在一个假数据后端上,一行真硬件代码都没碰。说实话,你自己心里大概一直有个疑问:既然桌面跑的是假数据,那真机呢,翻成真机是不是要把这一堆代码重写一遍。
+前面六章我们做的事,可以一句话总结:在桌面上用 Mock 把 light-meter 整条软件链路调到完美。UI、状态机、自绘折线、CSV 导出,全跑在一个假数据后端上,一行真硬件代码都没碰。您心里大概一直有个疑问:既然桌面跑的是假数据,那真机呢,接上真机是不是要把这一堆代码重写一遍。
 
-这一章就是回答这个问题的。答案说出来也很朴素,翻成真机,不改 UI 一行代码、不改状态机一行代码、不改折线绘制一行代码,只翻一个 CMake 开关。这个"翻开关就行"听着像魔法,但它不是凭空来的,它是第 03 章我们花一整章钉死的 Sensor 抽象契约、以及把 `set_phase`/`set_held` 放在基类当空实现那个决定,在这一刻结出来的果子。我们这一章就把这个接缝的机制拆开,看它到底怎么工作,以及为什么它能砍得这么深。
+这一章就是回答这个问题的。答案说出来也很朴素,您接上真机,不改 UI 一行代码、不改状态机一行代码、不改折线绘制一行代码,连 CMake 都不用重新配,程序启动的时候看一眼 `/dev/ap3216c` 在不在,在就用真机,不在就用 Mock。这个"启动时自己定"听着像魔法,但它不是凭空来的,它是第 03 章我们花一整章定下来的 `ILightSensor` 契约,加上这一章要讲的那个工厂,在这一刻结出来的果子。
 
-## 三件套:option / target_sources / target_compile_definitions
+这里要先交代一个转向。light-meter 最早的版本是把 `Sensor` 抽象类和两个后端放在自己的 `sensor/` 目录里的,后端靠一个 CMake 选项 `USE_REAL_SENSOR` 在编译期切。后来咱们要在同一个仓库里接着做触摸画板、电子水平仪这些项目,它们也要读传感器、也要在电脑上跑 Mock,再在每个项目里复制一份 `Sensor` 就不像话了。所以设备层被整体拎出来放到 `examples/common/`,成了所有 example 共用的一层,light-meter 是它的第一个用户。第 03 章开篇讲的也是这件事。
 
-接缝的全部机制,在 light-meter 的 `CMakeLists.txt` 里就是这么一段:
+## 先看目录:设备层搬去了哪里
+
+```text
+examples/
+├── common/                      # 共用的设备层,编成静态库 imx_forge_devices
+│   ├── CMakeLists.txt
+│   ├── device/
+│   │   ├── device.h             # DeviceError
+│   │   ├── backend.h            # Backend 枚举 + --mock/--real 解析
+│   │   ├── light_sensor.h       # ILightSensor + LightSample
+│   │   ├── imu.h                # IImu + ImuSample
+│   │   ├── beeper.h             # IBeeper
+│   │   ├── factory.h            # make_light_sensor / make_imu / make_beeper
+│   │   ├── mock/                # 三个 Mock
+│   │   └── real/                # 三个真机后端, Windows 不编
+│   └── tests/mock_smoke.cpp
+└── light-meter/
+    ├── CMakeLists.txt           # add_subdirectory(../common) + 链接 imx_forge_devices
+    ├── main.cpp                 # 解析 --mock/--real, 建 MainWindow
+    ├── mainwindow.{h,cpp}
+    └── ui/
+```
+
+您对照第 03、04 章看,`ILightSensor` 在 `device/light_sensor.h`,`MockLightSensor` 在 `device/mock/`,`Ap3216cSensor` 在 `device/real/`,全在 `imxforge` 这个命名空间底下。light-meter 自己的目录里已经没有 `sensor/` 了,它只剩下界面和程序入口。
+
+## 库这边:CMake 三件套换了一副样子
+
+接缝的机制分两半,咱们先看库这一半。`examples/common/CMakeLists.txt` 里管编译产物的就这么几行:
 
 ```cmake
-# 真机后端(可选): /dev/ap3216c 桥接, 仅 Linux/板子(POSIX)。默认 OFF = Mock 后端。
-option(USE_REAL_SENSOR "真机后端 /dev/ap3216c(仅 Linux/板子)" OFF)
-if(USE_REAL_SENSOR)
-    if(WIN32 OR NOT UNIX)
-        message(FATAL_ERROR "USE_REAL_SENSOR 仅 Linux/板子可用(POSIX open/read/close)")
-    endif()
-    target_sources(light-meter PRIVATE
-        sensor/ap3216c/ap3216c_sensor.h sensor/ap3216c/ap3216c_sensor.cpp)
-    target_compile_definitions(light-meter PRIVATE USE_REAL_SENSOR=1)
+add_library(imx_forge_devices STATIC
+    device/backend.cpp
+    device/factory.cpp
+    device/mock/mock_light_sensor.cpp
+    device/mock/mock_imu.cpp
+    device/mock/mock_beeper.cpp
+)
+
+target_include_directories(imx_forge_devices PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_features(imx_forge_devices PUBLIC cxx_std_23)
+```
+
+咱们逐行拆。`add_library(imx_forge_devices STATIC ...)` 把五个源文件编成一个静态库,目标名叫 `imx_forge_devices`。您注意编进去的是 `backend.cpp`、`factory.cpp` 和三个 Mock,真机后端一个都不在这份列表里,这是故意的,下面马上讲。
+
+`target_include_directories(... PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})` 把 `examples/common/` 这个目录加进头文件搜索路径,而且是 `PUBLIC`:不光编这个库自己能用,谁来链接这个库,谁的 `#include "device/factory.h"` 也能找到。前缀 `device/` 就是从这儿来的,您写 `#include` 的时候不需要知道 `mock/`、`real/` 这些子目录在磁盘上怎么摆。
+
+`target_compile_features(... PUBLIC cxx_std_23)` 的意思是这个库要 C++23,而且谁链接它谁也得开 C++23,因为它的头文件里有 `std::expected`。这和第 01 章讲的 `set(CMAKE_CXX_STANDARD 23)` 是一回事,只是写成了跟着目标走的形态,别的项目接进来您就不用再自己记一遍。
+
+真机后端在文件的下半截:
+
+```cmake
+if(NOT WIN32)
+    target_sources(imx_forge_devices PRIVATE
+        device/real/ap3216c.cpp
+        device/real/icm20608.cpp
+        device/real/beep.cpp
+    )
+    target_compile_definitions(imx_forge_devices PUBLIC IMXFORGE_HAS_REAL=1)
 endif()
 ```
 
-我们逐行拆。`option(USE_REAL_SENSOR "说明文字" OFF)` 定义一个 CMake 的开关变量,名字 `USE_REAL_SENSOR`,默认值 `OFF`,它会在 `cmake -B build` 配置阶段被读到。用户可以在配置时用 `-DUSE_REAL_SENSOR=ON` 把它翻成 ON。`option` 本质就是带默认值的布尔变量,但它语义上表示"这是一个用户可调的开关",比普通 `set` 更能表达意图,而且 CMake 的 GUI(cmake-gui、ccmake)会把它列进可调选项里。
+`if(NOT WIN32)` 是平台守卫。真机后端用的是 POSIX 的 `open`/`read`/`write`,Windows 没有这套,Linux 和板子上都有。所以守卫的意思是"不是 Windows 就把三个真机源文件加进编译列表,再往编译命令里塞一个 `IMXFORGE_HAS_REAL=1` 宏"。`factory.cpp` 靠这个宏决定 `Real` 这个分支里到底造真机对象还是退回 Mock,您下一节会看到。
 
-`if(USE_REAL_SENSOR)` 判断这个开关有没有开。开了就进里面三行。
+这里要和旧版对照一下。旧版 light-meter 的 CMakeLists 里也有一条平台守卫,长这样:`option(USE_REAL_SENSOR ...)` 让用户自己决定开不开真机,开了之后 `if(WIN32 OR NOT UNIX)` 直接 `FATAL_ERROR` 把配置拦下来。新版把这两步合成了一步:平台判断还在,但它不再问用户,而是库自己看 `WIN32`。用户能做的只剩运行时敲 `--real`,Windows 上敲了也不会炸,安安静静退回 Mock。守卫从"拦住您"变成了"替您兜底"。
 
-第一行是个平台守卫,`if(WIN32 OR NOT UNIX)` 表示"如果在 Windows 上,或者根本不是 Unix",就 `message(FATAL_ERROR ...)`。`FATAL_ERROR` 是 CMake 的一个消息级别,它会让配置过程**立刻报错中止**。为什么要这么狠,因为真机后端 `Ap3216cSensor` 用的是 POSIX 的 `open`/`read`/`close` 这套系统调用,Windows 没有这些。你硬要在 Windows 上编译它,会撞一墙的"未定义标识符 open"之类的错,而且这些错报得晚、报得散,新手根本不知道怎么回事。所以干脆在 CMake 配置阶段就拦住,直接告诉你"这个开关只能在 Linux 或板子上用",把一个会发生在编译中途的、让人困惑的失败,提前成一个清晰的配置期错误。早失败、说人话,比晚失败、说鬼话强太多了。
+## light-meter 这边:两行接进来
 
-第二行 `target_sources` 把真机后端的两个源文件加进 light-meter 这个目标的编译列表里。注意默认情况下(开关 OFF)这两个文件**根本不参与编译**,这就是为什么你在 Windows 上能编 light-meter,因为 Windows 编译器压根没看见 `ap3216c_sensor.cpp` 里那些 POSIX 调用。开关一开,它们才进编译列表。
+再看 light-meter 这一侧,您翻它的 `CMakeLists.txt`,跟设备层有关的只有这几行:
 
-第三行 `target_compile_definitions(light-meter PRIVATE USE_REAL_SENSOR=1)` 给目标加一个编译期宏定义 `USE_REAL_SENSOR=1`,等价于在编译命令里加 `-DUSE_REAL_SENSOR=1`。这个宏定义是给 C++ 源码看的,源码里用 `#ifdef USE_REAL_SENSOR` 来判断当前编的是哪个后端,这正是接下来要讲的事。
-
-这三行合起来,做的就是"开关一开,把真机源文件加进编译,再往源码里塞一个 `USE_REAL_SENSOR` 宏"。`target_sources` 管编译哪些文件,`target_compile_definitions` 管源码里能看到什么宏,CMake 控制编译产物就靠这两板斧。
-
-## 条件编译:在 C++ 源码里读那个开关
-
-CMake 塞进去的 `USE_REAL_SENSOR` 宏,C++ 源码怎么用。靠的是预处理器的 `#ifdef` 条件编译。看 light-meter 真正切换后端的地方,注意,它在 `mainwindow.cpp` 里,**不是** `main.cpp`。这是个容易搞错的点,很多人以为后端切换会写在程序入口 main.cpp 里,但 light-meter 把它放在了 `MainWindow` 的构造函数,因为后端是被 `MainWindow` 持有和使用的。
-
-先看头文件包含,`mainwindow.cpp` 开头:
-
-```cpp
-#ifdef USE_REAL_SENSOR
-#include "ap3216c/ap3216c_sensor.h"
-#else
-#include "mocked/mockedsensor.h"
-#endif
+```cmake
+# 共享设备层: 光照传感器的接口 + Mock + 真机 (/dev/ap3216c)。
+# 后端在运行时用 --mock / --real 切, 不给就按设备节点在不在自动选。
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../common common)
 ```
 
-`#ifdef USE_REAL_SENSOR` 表示"如果编译时定义了这个宏",就只包含真机后端的头文件,否则只包含 Mock 的。预处理器的 `#ifdef`/`#else`/`#endif` 是在**编译之前**就处理掉的,它 literally 地从源码里删掉不满足条件的那个分支。所以编真机版本时,`mockedsensor.h` 这一行根本不存在;编 Mock 版本时,`ap3216c_sensor.h` 这一行根本不存在。这就是为什么 Mock 版本能编译过、不报"找不到 open",因为 open 那段代码在预处理阶段就被删了。
+以及链接列表里多了一个名字:
 
-真正的工厂分支在构造函数里:
-
-```cpp
-#ifdef USE_REAL_SENSOR
-    m_sensor = std::make_unique<Ap3216cSensor>();
-#else
-    m_sensor = std::make_unique<MockedSensor>();
-#endif
-    m_sensor->init(false);   // 注: override 不继承基类默认参数, 显式传 false
+```cmake
+target_link_libraries(light-meter
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+        imx_forge_devices
+)
 ```
 
-`m_sensor` 是 `std::unique_ptr<Sensor>`,基类指针,这在第 03 章讲过。这两行 `#ifdef` 决定它实际 new 的是哪个派生类。编真机版本,它 new 一个 `Ap3216cSensor`;编 Mock 版本,new 一个 `MockedSensor`。但往下看,`m_sensor->init(false)` 之后的所有代码,`processSample`、状态机、定时器、CSV 导出,全都只通过 `Sensor*` 这个基类指针跟后端打交道,它们对"底下到底是谁"一无所知,也不关心。
+`add_subdirectory` 的第一个参数是 `../common` 的绝对路径。您可能会问为什么不直接写 `../common`,是因为 CMake 对当前源码目录之外的路径要求给绝对路径,而且第二个参数不能省,`common` 这个就是它在构建目录里对应的二进制目录名,`build/common/` 里的 `libimx_forge_devices.a` 就落在那儿。接进来之后 `target_link_libraries` 里加一行 `imx_forge_devices`,头文件搜索路径和 C++23 要求都会顺着 `PUBLIC` 传过来,light-meter 自己的 CMakeLists 一行都不用多写。
 
-这就是接缝的全部,两处 `#ifdef`,一处管 include,一处管 new 哪个对象,干净得很。`main.cpp` 全文十行,只是 `QApplication` 加 `MainWindow::show()`,它不碰后端切换,所以你以后看 light-meter 别去 main.cpp 里找开关,白找。
+旧版这一段有 `option(USE_REAL_SENSOR ...)`、`target_sources(light-meter PRIVATE sensor/ap3216c/ap3216c_sensor.cpp ...)`、`target_compile_definitions(light-meter PRIVATE USE_REAL_SENSOR=1)` 三件套,现在全没了。后端的选择不归 CMake 管了,您不用再在配置命令里选。
 
-## 为什么是编译期开关,不是运行期
+## 后端在启动时才定:backend_from_args 和工厂
 
-你可能想,为什么不做成运行期切换,比如读个配置文件或者命令行参数,程序启动时决定用 Mock 还是真机,这样一份二进制就能两个地方都跑。这是个合理的想法,但 light-meter 选编译期,是有理由的。
+后端什么时候定?咱们看 `main.cpp`,`QApplication` 建起来之前:
 
-根本原因是,Mock 后端和真机后端跑在**两台不同的机器**上。Mock 在你的 Windows 或 Linux 开发机上,真机在 i.MX6ULL 板子上,这两台机器指令集都不一样(板子是 ARM,开发机是 x86),你不可能编出一份在两边都跑的二进制。所以"运行期切换"在这场景下本来就不成立,你为板子编的 ARM 二进制,在开发机上根本启动不了;反过来也一样。既然必然要为不同目标编不同的二进制,那把后端选择放在编译期是最自然的,每个目标编出来就是为那个目标定制的,真机二进制里根本没有 Mock 的代码,Mock 二进制里根本没有 POSIX 调用,各自的二进制都最精简,也没有运行期判断的开销。这就是 host(开发机)和 target(目标板)隔离的工程哲学,你给谁编,编出来就是给谁的,不掺混。
+```cpp
+int main(int argc, char *argv[]) {
+    // --mock / --real 在建 QApplication 之前就解析, 不动 argv, Qt 自己的参数照传
+    const auto backend = imxforge::backend_from_args(argc, argv);
+    if (!backend) {
+        std::fprintf(stderr, "usage: light-meter [--mock | --real]\n");
+        return 1;
+    }
 
-如果哪天你的需求变了,比如要在同一台机器上根据运行时条件选后端(板子上既接了真传感器又想 fallback 到 mock 测试),那时候才考虑运行期策略,比如把后端做成动态加载的插件,或者读配置。但 light-meter 不需要,编译期开关就是最简单够用的方案。**别过度设计**,够用就好,这一条对嵌入式这种"目标固定、需求收敛"的场景尤其贴。
+    QApplication a(argc, argv);
+    MainWindow w(*backend);
+    w.show();
+    return QApplication::exec();
+}
+```
 
-## 为什么能砍这么深:契约先行的回报
+`backend_from_args` 在 `device/backend.h` 里声明,返回 `std::optional<Backend>`。`Backend` 是个三个值的枚举:`Auto`、`Mock`、`Real`。命令行里给了 `--mock` 就返回 `Mock`,给了 `--real` 就返回 `Real`,两个都没给返回 `Auto`,两个都给了返回空,`main` 看到空就打一行用法退出。您留意它不动 `argv`,所以 `-platform offscreen` 这种 Qt 自己的参数照样往下传。为什么要在 `QApplication` 之前解析?因为建 `MainWindow` 要用到这个值,而 `MainWindow` 在 `QApplication` 之后建,顺序只能是先解析、再建应用、再建窗口。
 
-现在你能看到第 03 章那个决定的全部回报了。回顾一下,我们在 `Sensor` 基类里做了一件当时看起来多余的事:把 `set_phase` 和 `set_held` 这两个只有 Mock 才用得上的"测试注入口",放在基类里给了空实现 `{}`,而不是放进 MockedSensor 当私有方法。
+`MainWindow` 拿到 `Backend` 之后,去工厂领设备。咱们看工厂的声明,在 `device/factory.h`:
 
-回报在哪。看 `MainWindow` 的代码,它到处调 `m_sensor->set_phase(...)`、`m_sensor->set_held(...)` 来推进 Mock 的假数据、模拟手靠近。如果这两个方法是 Mock 私有的,那 `MainWindow` 的这些调用就耦合死了 Mock,你切到真机后端时,这些调用全得删掉或者加 `if` 判断"如果现在是 Mock 就 set_phase,真机就算了",那接缝就不止两处 `#ifdef` 了,得散落得到处都是。
+```cpp
+template <typename Interface>
+struct DeviceHandle {
+    std::unique_ptr<Interface> device;
+    Backend resolved;
+};
 
-但因为它们在基类给了空实现,`MainWindow` 调 `m_sensor->set_phase(...)` 时,Mock 后端真的推进假数据,真机后端走基类的空实现、什么也不发生,代码一行不改。这就是第 03 章说的"留在基类以便 UI 层无差别调用,切换后端时不需改 MainWindow 的调用点"。这件事之所以只翻两处 `#ifdef` 就能换后端,根就在这里:契约先行把所有"后端差异"都吸收进了基类接口,UI 那一侧永远是干净的。
+DeviceHandle<ILightSensor> make_light_sensor(Backend b, const LightSensorOptions &opt = {});
+DeviceHandle<IImu> make_imu(Backend b, const ImuOptions &opt = {});
+DeviceHandle<IBeeper> make_beeper(Backend b, const BeeperOptions &opt = {});
+```
 
-"契约先行"听着像 PPT 里的口号,但它不是。它在你切换实现、扩展功能、加测试的时候,实打实地省下重构的成本。light-meter 是个小例子,你想象一个有十个后端、上百个 UI 调用点的大项目,契约先行省下的修改量是数量级的。这种"多实现、要切换"的系统,谁先在契约上把差异吸收干净,谁后面就少掉头发。
+`make_light_sensor` 返回的是一个 `DeviceHandle<ILightSensor>`,里面两样东西:`device` 是造好的设备,`resolved` 是**实际**用的后端。为什么要把 `resolved` 带出来,因为传进去的可能是 `Auto`,`Auto` 进去、出来的是 `Mock` 还是 `Real`,调用方得知道,不然您没法决定界面要不要挂 `[MOCK]` 角标。
 
-## override 不继承默认参数:一个 C++ gotcha
+工厂的实现 `device/factory.cpp` 里,三种设备各有一个 `make_xxx`,Auto 探测那段共用。咱们先看共用的 `resolve`:
 
-`m_sensor->init(false)` 那行旁边有个注释"override 不继承基类默认参数, 显式传 false",这里顺手讲掉这个 C++ 经典坑。
+```cpp
+// Auto 在这里解析: 节点在就真机, 不在 Mock。显式 Real 不探测, 交给 open() 报 Unavailable。
+// 没有真机后端的平台 (Windows) 一律 Mock。
+Backend resolve(Backend b, const char *dev) {
+#ifdef IMXFORGE_HAS_REAL
+    if (b == Backend::Auto) return ::access(dev, F_OK) == 0 ? Backend::Real : Backend::Mock;
+    return b;
+#else
+    (void)dev;
+    return Backend::Mock;
+#endif
+}
+```
 
-第 03 章我们定义基类时,`init` 的签名是 `virtual std::expected<void, InitError> init(bool force_reinit = false) = 0;`,带一个默认参数 `false`。派生类 override 时,`MockedSensor` 和 `Ap3216cSensor` 都写成 `init(bool force_reinit)` **不带默认参数**。
+进来一个 `Backend` 和一个设备节点路径。如果它是 `Auto`,就拿 `dev` 去 `access()` 一下,文件存在返回 `Real`,不存在返回 `Mock`。您留意一个细节:显式传 `Real` 进来,它**不**探测,原样返回。所以您在开发机上敲 `--real`,拿到的确实是真机后端,`resolved` 也如实是 `Real`,只是等到 `open()` 的时候才会报 `Unavailable`。这是故意的,您说了要真机,工厂就给您真机,不替您偷偷换掉;打不开是打不开的事,由界面如实告诉您。`#ifdef` 的另一个分支是给 Windows 的,没有 `IMXFORGE_HAS_REAL` 这个宏,不管传什么都返回 `Mock`。
 
-C++ 的规则是,默认参数**不参与虚函数的派发**,它是按**静态类型**在编译期决定的。也就是说,你通过 `Sensor*` 指针调 `init()`,编译器看到静态类型是 `Sensor`,就用 `Sensor` 那份默认参数(false);运行时实际派发到哪个派生类的 init,是另一回事。这有两个坑:一是,如果基类没给默认参数、派生类给了,你通过基类指针调 `init()` 编译都过不了,因为基类那份没默认值;二是,默认参数在派生类里不会"继承"基类的,你得在每个 override 里显式再写一遍(如果你想要的话)。
+光照这一支的 `make_light_sensor` 长这样:
 
-light-meter 的做法是干脆谁都别依赖默认参数,调用处 `init(false)` 显式把值传进去,清清楚楚,不依赖静态类型是哪个。虚函数 + 默认参数是个危险组合,要么别用默认参数,要么调用处全显式传,这条记一下,"明明基类有默认参数、为什么我 override 里改了不生效"这种 bug 调起来是真的费劲。
+```cpp
+DeviceHandle<ILightSensor> make_light_sensor(Backend b, const LightSensorOptions &opt) {
+    const Backend r = resolve(b, opt.dev.c_str());
+#ifdef IMXFORGE_HAS_REAL
+    if (r == Backend::Real) return {std::make_unique<Ap3216cSensor>(opt.dev, opt.lux_coeff), r};
+#else
+    (void)opt;
+#endif
+    return {std::make_unique<MockLightSensor>(), Backend::Mock};
+}
+```
 
-## 上手:三路径验证
+先调 `resolve` 定后端,再把 `r` 和造好的对象一起塞进 `DeviceHandle` 返回。您把这段对照上面的 `DeviceHandle` 看,`resolved` 填的就是 `r`。第二个参数 `opt` 是 `LightSensorOptions`,里面两样东西,设备节点和 `lux_coeff`,只有真机分支用得上,Mock 那行看都不看它。`make_imu` 和 `make_beeper` 是同一个形状,只是选项结构换成 `ImuOptions`、`BeeperOptions`,各带一个设备节点。上一节 CMake 里那条 `if(NOT WIN32)` 给库加的 `IMXFORGE_HAS_REAL`,落到 C++ 里就是 `resolve` 和每个 `make_xxx` 里的这两处 `#ifdef`,您对照着看。
 
-这一章的上手验证我们走三条编译路径,每条的预期行为都不同。把它当三道关卡,过一遍比看十遍文字都清楚。
+## MainWindow 怎么接这个把手
 
-第一条,默认 OFF,在你开发机上编 Mock:
+工厂的产出在 `mainwindow.cpp` 构造函数的开头被接住:
+
+```cpp
+MainWindow::MainWindow(imxforge::Backend backend, QWidget *parent)
+    : QMainWindow(parent) {
+    // 数据源(pull 模型): 先 open, 之后由 200ms 定时器 read。
+    // 后端运行时定: Auto 按设备节点探测, Mock 在电脑上合成数据, 真机走 /dev/ap3216c。
+    auto handle = imxforge::make_light_sensor(backend);
+    m_sensor = std::move(handle.device);
+    m_mock = handle.resolved == imxforge::Backend::Mock
+                 ? static_cast<imxforge::MockLightSensor *>(m_sensor.get())
+                 : nullptr;
+    m_backendTag = m_mock ? QStringLiteral(" [MOCK]") : QString();
+    if (auto r = m_sensor->open(); !r)
+        m_openError = QString::fromLatin1(imxforge::to_string(r.error()));
+```
+
+`make_light_sensor(backend)` 这里第二个参数没传,走默认的 `LightSensorOptions{}`,节点 `/dev/ap3216c`、系数 1.0,第 08 章标定时会用到它。`m_sensor` 的类型是 `std::unique_ptr<imxforge::ILightSensor>`,基类指针,第 03 章讲过,您应该已经熟悉这种写法。往后所有代码,`processSample`、状态机、定时器、CSV 导出,全都只通过这个指针跟后端打交道,对底下到底是谁一无所知。这一点和旧版一模一样,是接缝能砍得深的根。
+
+和旧版不一样的是接下来三行,咱们逐行看。`m_mock` 是一个 `MockLightSensor*` 裸指针,只在 `resolved == Mock` 时指向 `m_sensor` 里那个对象,否则是 `nullptr`。`m_backendTag` 顺着它定:Mock 时是 `" [MOCK]"`,拼进窗口标题和状态栏;真机时是空串。为什么界面要拿一个 Mock 类型的指针,这就是下一节的事。
+
+`open()` 的返回值在这儿被看了一眼,失败的话把 `to_string` 出来的原因存进 `m_openError`。`buildUi()` 之后,如果 `m_openError` 非空,状态栏会显示"● 设备打不开: device unavailable",大数字停在 `— lux`。开发机上您敲 `--real` 走的就是这条:界面照常起来,但不装作在采样。
+
+## 为什么从编译期挪到运行时
+
+旧版这一章论证过"为什么是编译期开关不是运行期",论据是 Mock 跑在开发机、真机跑在板子上,两边指令集不一样,不可能编出一份两边都跑的二进制,既然横竖要编两份,后端选择放编译期最自然。这个论据本身没变,x86 和 ARM 今天还是两份二进制。但它从来不是"后端必须在编译期选"的理由,它说的是"要为两个目标各编一份",和"每份里编进哪个后端"是两件事,咱们下面把它们分开说。
+
+真正逼着旧版走编译期的只有一件事:Windows 编不了 POSIX。旧版把这件事交给用户用 `-DUSE_REAL_SENSOR=ON` 处理,还得在 CMake 里 `FATAL_ERROR` 拦着。新版把它收回库内部,`if(NOT WIN32)` 一句话,用户不用知道。而在 Linux 开发机上,两套后端都编得进去,Mock 是纯 C++,真机是 POSIX,Linux 都有。既然两套都在二进制里,再让用户在 `cmake` 命令行里选一遍,就是多此一举,您只要想一下每换一次后端都要重新 `cmake -B` 就明白了。
+
+挪到运行期之后有三处方便。第一,板子上驱动没加载的时候,直接 `--mock` 就能调界面,不用回开发机重新配一遍 CMake 再交叉编译。第二,开发机上一份二进制,`--real` 能走到"设备打不开"那条路径,界面报错的样子也能在电脑上试到,旧版这条路要放到板子上才看得到。第三,后面触摸画板、电子水平仪接进来,`add_subdirectory` 加一行链接就完事,您不用每个项目再抄一遍 `USE_REAL_SENSOR` 那段 CMake。
+
+代价是二进制里多带一份 Mock 的代码。`MockLightSensor` 就几十行,加上一个 `std::mt19937`,换来的方便值这个价,笔者是这么算的。
+
+## 注入端口为什么从接口上撤了
+
+旧版这一章有一节叫"契约先行的回报",讲的是把 `set_phase`、`set_held` 两个只有 Mock 才用的注入口放在 `Sensor` 基类里给空实现,这样 `MainWindow` 调 `m_sensor->set_phase(...)` 时 Mock 真推进、真机走空实现,UI 一行不用改。现在这个决定反过来了,您对照 `light_sensor.h` 看:接口 `ILightSensor` 只有 `open()` 和 `read()` 两个纯虚函数,注入口 `set_phase`、`set_near` 只在 `MockLightSensor` 上。
+
+为什么反,因为接口不再是 light-meter 一家的了。`examples/common` 里三种设备共用一套写法,每种设备的 Mock 注入口都不一样:光照是 `set_phase` 和 `set_near`,六轴是 `set_tilt` 和 `set_shake`,蜂鸣器是 `set_on` 加一个 `is_on()`。要是全塞进各自的接口,`ILightSensor` 上就会挂着一个只有 Mock 才认识的旋钮,接口"描述设备能做什么"这个意思就混了,您读接口的时候会被一堆不认识的旋钮绊住。
+
+代价是 `MainWindow` 多了一个 `m_mock` 裸指针,三处注入点前面各加一句 `if (m_mock)`:采样 tick 里推相位、空格按下、空格松开。真机模式下 `m_mock` 是空的,这三句直接跳过。第 05 章讲 UI 时会把这三处指给您看,这里只要知道接缝从"两处 `#ifdef`"变成了"构造函数里一次 `static_cast` 加三处判空"。
+
+"契约先行"这件事没变,变的是契约里装什么。接口只放每种后端都真能做的事,Mock 专属的旋钮留在 Mock 类上,UI 想碰 Mock 就得先确认自己手里确实是 Mock。这比"接口上挂一圈空实现"要多写几行,但您读接口的时候不会再被一堆 `set_xxx` 的空壳子迷惑。
+
+## 上手:四条路径
+
+这一章的上手咱们走四条,每条的预期行为都不同。把它当四道关卡,过一遍比看十遍文字都清楚。
+
+先说一句笔者这边的情况。笔者用来验证的这份 Qt(`host/qt6-host`)是按嵌入式配置编的,只有 `linuxfb`、`offscreen` 这些平台插件,没有 `xcb`,真窗口在桌面上起不来。所以下面四条里关于"窗口上显示什么"的描述,是笔者用 `QT_QPA_PLATFORM=offscreen` 跑起来、再写一个小 harness 把 `QLabel` 的文字抠出来对的,不是看着屏幕抄的。窗口布局的代码一个字没动,您在自己有 `xcb` 的桌面上跑,看到的应该和这些文字一致。
+
+第一条,不给参数,开发机上直接跑:
 
 ```bash
 cmake -B build
@@ -123,42 +246,51 @@ cmake --build build
 ./build/light-meter
 ```
 
-跑起来就是前面几章那个桌面摆件,折线起伏、能告警、能息屏。这是基线。
+您开发机上没有 `/dev/ap3216c`,`Auto` 落到 `Mock`。窗口标题是"桌面照度 · light-meter [MOCK]",状态栏"● 运行 [MOCK]",左下角提示"按住 空格 = 手靠近 (Mock 数据)"。折线起伏、能告警、能息屏,和前面几章一样。这是基线。
 
-第二条,在 Linux 开发机上开真机开关编:
-
-```bash
-cmake -B build-real -DUSE_REAL_SENSOR=ON
-cmake --build build-real
-```
-
-它能编译通过(因为是 Linux,过得了那个 `WIN32 OR NOT UNIX` 守卫),真机后端 `ap3216c_sensor.cpp` 参与编译,二进制里编进去的是 `Ap3216cSensor`。但你在开发机上跑 `./build-real/light-meter` 会发现它启动后读不到数据、状态栏报错,因为开发机上没有 `/dev/ap3216c` 这个设备节点,`Ap3216cSensor::init` 会返回 `DeviceUnavailable`。**这是预期行为**,真机二进制本来就该在板子上跑,不是在开发机上。这条路径验证的是"编译能过、后端确实换成了真机",你看到 DeviceUnavailable 别慌,那是它在正确地报"这台上不了网"。
-
-第三条,在 Windows 上开真机开关:
+第二条,强制真机:
 
 ```bash
-cmake -B build -DUSE_REAL_SENSOR=ON
+./build/light-meter --real
 ```
 
-它会立刻撞上那条 `message(FATAL_ERROR ...)`,CMake 配置中止,告诉你这个开关只能在 Linux 或板子上用。这条验证的是那个平台守卫在干活。
+工厂不探测,如实给 `Ap3216cSensor`,`open()` 失败。标题没有角标,状态栏"● 设备打不开: device unavailable",大数字停在 `— lux`,左下角提示"数据源: 板上 AP3216C"。窗口活着,定时器在跑,每个 tick 读失败、重开、再失败、返回,界面不更新。**这是预期行为**,您在开发机上本来就没有这个设备。
 
-三条路径你跑下来,接缝的机制就算真在自己手上过了一遍。至于真机二进制真正在板子上跑出真实数据,那是后面第 09、10 章的事,我们这一章只管"开关本身怎么工作"。
+第三条,两个都给:
+
+```bash
+./build/light-meter --mock --real
+```
+
+`backend_from_args` 返回空,程序打一行 `usage: light-meter [--mock | --real]` 退出,您看到的退出码是 1。
+
+第四条,跑设备层自己的冒烟测试:
+
+```bash
+ctest --test-dir build/common
+```
+
+一个叫 `mock_smoke` 的测试,不依赖 Qt,查 Mock 的数据落在契约区间、倾角正反推互逆、`--mock`/`--real` 解析、开发机上 `Auto` 退回 Mock。笔者这边跑是 `1/1 tests passed`。注意要带 `--test-dir build/common`,`enable_testing()` 写在 `common` 的 CMakeLists 里,从顶层 `build/` 跑 `ctest` 会说找不到测试。
+
+四条路径您跑下来,接缝的机制就算在自己手上过了一遍。至于真机二进制真正在板子上跑出真实数据,那是后面第 09、10 章的事,这一章只管"启动时怎么定后端"。
 
 ## 这一章的坑
 
-第一个坑,改了 `USE_REAL_SENSOR` 开关之后忘了重新跑 `cmake -B`。`option` 的值是在配置阶段读进 `CMakeCache.txt` 的,你直接 `cmake --build` 它还用着上次的旧值。改开关就重新配置一次,或者干脆 `rm -rf build` 重来,这是第 01 章讲过的"CMake 缓存会咬人"的又一例,别问我怎么记住这条的。
+第一个坑,`add_subdirectory` 照着旧习惯写 `add_subdirectory(../common)`,不给第二个参数。CMake 会报错,因为 `../common` 不在当前源码目录底下,这种情况下它要求您明说二进制目录放哪。照上面那行写,绝对路径加一个目录名。
 
-第二个坑,期待翻个开关、不重新编译就生效。编译期开关意味着你必须重新编译,二进制里编进去的后端才是新的。你以为翻完 `cmake -DUSE_REAL_SENSOR=ON` 就行了,忘了 `cmake --build`,跑的还是旧的 Mock 二进制,然后纳闷"怎么还是假数据"。这种事我至少干过两回。
+第二个坑,改了 `--real` 以为要重新 `cmake`。不用,它是运行时参数,编一次,每次启动的时候现读。这是和旧版 `USE_REAL_SENSOR` 正相反的习惯,旧版改了开关必须重新配置,现在您敲错参数直接重跑就行。
 
-第三个坑,Windows 上看到 `FATAL_ERROR` 以为出了什么大问题。那就是个守卫,告诉你这个开关在你的平台上不该开,关掉它继续用 Mock 就行,不是 bug。
+第三个坑,Windows 上敲 `--real` 以为会报错。不报,那边没有真机后端,工厂退回 Mock,`resolved` 如实写 `Mock`,标题照样挂 `[MOCK]`。您看到角标就知道是怎么回事。
 
-第四个坑就是上一节的默认参数 gotcha,虚函数带默认参数时,调用处显式传值,别依赖继承来的默认。
+第四个坑,`ctest` 在顶层 `build/` 里跑说 `No tests were found`。`enable_testing()` 在子目录里,测试注册在 `build/common/` 下,加 `--test-dir build/common` 就行,笔者在这里卡过一回。
 
 ## 小结
 
-桌面阶段到这里收口。接缝本身其实没什么花活,就是 CMake 三板斧管编译产物、C++ 预处理器读那个 `USE_REAL_SENSOR` 宏、host 和 target 因为指令集不一样所以老老实实走编译期。真正撑起"只翻两处 `#ifdef` 就能换后端"的,是第 03 章把差异吸收进基类契约那个决定,以及那个 `override` 不继承默认参数的小坑提醒我们:虚函数 + 默认参数,老老实实显式传。
+设备层单独成库,`examples/common` 编出 `imx_forge_devices`,light-meter 用 `add_subdirectory` 加一行链接接进来,自己的 CMakeLists 里再没有后端两个字。后端在启动时定:`backend_from_args` 读 `--mock`/`--real`,`make_light_sensor(Backend)` 按 `Auto`/`Mock`/`Real` 造对象,`DeviceHandle::resolved` 把实际用的那个带回来给界面。平台守卫从用户选项收进库里,`if(NOT WIN32)` 对应 C++ 里的 `IMXFORGE_HAS_REAL`,Windows 上 `--real` 安静退回 Mock。这一段您回头对照 `examples/common/README.md` 看,那张后端选择的表就是这一章的总结。
 
-翻完开关你会看到,真机二进制在板子上的行为和桌面 Mock 并不完全一样,折线量级、告警触发、唤醒阈值,可能都得按你自己的板子重新调。这正是下一章的事,怎么把这些默认占位值,标定到位。
+从编译期挪到运行期,是因为"两台机器要编两份"和"每份里编哪个后端"本来就是两件事,后者在 Linux 上两套都能编,没必要让用户再选一遍。接口上只剩 `open()` 和 `read()`,Mock 的注入口留在 Mock 类上,UI 拿 `resolved` 判断后 `static_cast`,三处注入点判空。契约先行没变,变的是契约里装什么,这一点您往后加设备时会反复体会到。
+
+真机二进制在板子上的行为和桌面 Mock 并不完全一样,折线量级、告警触发、唤醒阈值,可能都得按您自己的板子重新调。这正是下一章的事,怎么把这些默认占位值,标定到位。
 
 ## 继续学习
 

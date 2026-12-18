@@ -89,16 +89,16 @@ crw-rw---- 1 root root 246, 0 Jan 1 00:00 /dev/beep
 
 ```bash
 # 让蜂鸣器响
-printf '0' > /dev/beep
+printf '\x00' > /dev/beep
 
 # 让蜂鸣器静音
-printf '1' > /dev/beep
+printf '\x01' > /dev/beep
 ```
 
 如果蜂鸣器反应和预期相反，说明 GPIO 极性配置有问题，回看设备树章节的分析。
 
-::: warning 注意写入的字节数
-两个坑：一是要写的是字符 `'0'`，不是数字 `0`（`printf '\x00' > /dev/beep` 写的才是数字 `0`）；二是驱动的 `write` 要求 `count == 1`，而 `echo` 会在末尾多写一个换行符 `\n`（共 2 字节，驱动直接返回 `-EINVAL`），所以必须用不带换行的 `printf '0' > /dev/beep`。
+::: warning 注意写入的字节
+两个坑：一是驱动比的是字节值，`BEEP_ON = 0`、`BEEP_OFF = 1` 是 `u8` 常量（第 03 章贴过定义），所以送进去的得是数字 0 和 1，`printf '\x00'` 和 `printf '\x01'` 写的才是。`printf '0'` 送进去的是字符 `'0'`，也就是 0x30，驱动的两个分支都对不上，直接回 `-EINVAL`，shell 里只会看到一句 `write error: Invalid argument`。二是驱动的 `write` 要求 `count == 1`，而 `echo` 会在末尾多写一个换行符 `\n`（共 2 字节，同样 `-EINVAL`），所以要用不带换行的 `printf`。
 :::
 
 ### 调试脚本
@@ -112,24 +112,24 @@ echo "Testing beep driver..."
 
 # 测试 1：短鸣
 echo "Test 1: Short beep"
-printf '0' > /dev/beep
+printf '\x00' > /dev/beep
 sleep 0.5
-printf '1' > /dev/beep
+printf '\x01' > /dev/beep
 sleep 0.5
 
 # 测试 2：长鸣
 echo "Test 2: Long beep"
-printf '0' > /dev/beep
+printf '\x00' > /dev/beep
 sleep 2
-printf '1' > /dev/beep
+printf '\x01' > /dev/beep
 sleep 0.5
 
 # 测试 3：报警声
 echo "Test 3: Alarm pattern"
 for i in $(seq 1 5); do
-    printf '0' > /dev/beep
+    printf '\x00' > /dev/beep
     sleep 0.2
-    printf '1' > /dev/beep
+    printf '\x01' > /dev/beep
     sleep 0.2
 done
 
@@ -217,9 +217,9 @@ echo 0 > /sys/class/gpio/gpio161/value
 
 ### 问题 2：写入设备节点没反应
 
-**现象**：`printf '0' > /dev/beep` 执行成功，但蜂鸣器没反应。
+**现象**：`printf '\x00' > /dev/beep` 执行成功，但蜂鸣器没反应。
 
-**原因**：设备树不匹配或驱动加载失败。
+**原因**：设备树不匹配或驱动加载失败。要是 shell 里报的是 `write error: Invalid argument`，那是写进去了字符而不是数字，回看上面那条 warning。
 
 **解决**：
 ```bash
@@ -235,7 +235,7 @@ dmesg | grep -i "beep"
 
 ### 问题 3：蜂鸣器状态和写入值相反
 
-**现象**：写入 `'0'` 蜂鸣器不响，写入 `'1'` 蜂鸣器响。
+**现象**：写入 `0` 蜂鸣器不响，写入 `1` 蜂鸣器响。
 
 **原因**：GPIO 极性配置不匹配。
 

@@ -1,11 +1,7 @@
 #include "mainwindow.h"
+#include "device/factory.h"
+#include "device/mock/mock_light_sensor.h"
 #include "ui/breathing_overlay.h"
-
-#ifdef USE_REAL_SENSOR
-#include "ap3216c/ap3216c_sensor.h"
-#else
-#include "mocked/mockedsensor.h"
-#endif
 
 #include <QCheckBox>
 #include <QDateTime>
@@ -47,22 +43,27 @@ constexpr auto kCssLeftPanel =
     "QProgressBar::chunk { background:#27ae60; border-radius:5px; }";
 } // namespace
 
-MainWindow::MainWindow(QWidget *parent)
+MainWindow::MainWindow(imxforge::Backend backend, QWidget *parent)
     : QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("桌面照度 · light-meter"));
-    resize(1024, 600);
+    // 数据源(pull 模型): 先 open, 之后由 200ms 定时器 read。
+    // 后端运行时定: Auto 按设备节点探测, Mock 在电脑上合成数据, 真机走 /dev/ap3216c。
+    auto handle = imxforge::make_light_sensor(backend);
+    m_sensor = std::move(handle.device);
+    m_mock = handle.resolved == imxforge::Backend::Mock
+                 ? static_cast<imxforge::MockLightSensor *>(m_sensor.get())
+                 : nullptr;
+    m_backendTag = m_mock ? QStringLiteral(" [MOCK]") : QString();
+    if (auto r = m_sensor->open(); !r)
+        m_openError = QString::fromLatin1(imxforge::to_string(r.error()));
 
-    // 数据源(pull 模型): 先 init, 之后由 200ms 定时器 query_once。
-    // 后端由编译开关切换: MockedSensor(主机) / Ap3216cSensor(板子, /dev/ap3216c)。
-#ifdef USE_REAL_SENSOR
-    m_sensor = std::make_unique<Ap3216cSensor>();
-#else
-    m_sensor = std::make_unique<MockedSensor>();
-#endif
-    m_sensor->init(false);   // 注: override 不继承基类默认参数, 显式传 false
+    setWindowTitle(QStringLiteral("桌面照度 · light-meter") + m_backendTag);
+    resize(1024, 600);
 
     buildUi();
     applyStyles();
+    // 电脑上敲了 --real 会走到这: 界面照常起来, 但状态栏直说设备打不开, 不装作在采样
+    if (!m_openError.isEmpty())
+        setStatus(QStringLiteral("● 设备打不开: %1").arg(m_openError), QStringLiteral("#e74c3c"));
 
     // 采样定时器(200ms)
     m_sampleTimer = new QTimer(this);
@@ -179,8 +180,11 @@ void MainWindow::buildUi() {
 
     left->addStretch(1);
 
-    auto *hint = new QLabel(QStringLiteral("按住 空格 = 手靠近\n息屏后: 按空格 或 鼠标点击 唤醒"),
-                           leftPanel);
+    // 数据源说明: Mock 下空格键是"手靠近"的注入口, 真机没这回事
+    const QString source =
+        m_mock ? QStringLiteral("按住 空格 = 手靠近 (Mock 数据)")
+               : QStringLiteral("数据源: 板上 AP3216C");
+    auto *hint = new QLabel(source + QStringLiteral("\n息屏后: 按空格 或 鼠标点击 唤醒"), leftPanel);
     hint->setStyleSheet("color:#7f8c8d; font-size:11px;");
     left->addWidget(hint);
 
@@ -200,22 +204,28 @@ void MainWindow::applyStyles() {
         "QLabel { color:#a6e3a1; }");
 }
 
+// 状态栏一行: 文字后面挂后端角标。color 为空就不动原来的颜色。
+void MainWindow::setStatus(const QString &text, const QString &color) {
+    m_statusLine->setText(text + m_backendTag);
+    if (!color.isEmpty()) m_statusLine->setStyleSheet(QStringLiteral("color:%1;").arg(color));
+}
+
 // ── 采样 ─────────────────────────────────────────────────────────────────────
 void MainWindow::onSampleTick() {
     if (m_paused) return;   // 暂停: 不采样(空格的唤醒/息屏由键盘事件独立处理)
 
     // 推进 Mock 的昼夜相位, 再拉一次数据
     m_phase += kPhaseStep;
-    m_sensor->set_phase(m_phase);
+    if (m_mock) m_mock->set_phase(m_phase);
 
-    auto res = m_sensor->query_once();
+    auto res = m_sensor->read();
     if (!res) {
-        // 极少情况下 NotInited: 尝试重初始化一次
-        m_sensor->init(true);
-        res = m_sensor->query_once();
+        // 板上驱动掉线时重开一次再读。Mock 下 read 之前没 open 才会走到这。
+        m_sensor->open();
+        res = m_sensor->read();
         if (!res) return;
     }
-    processSample(res->luxury, res->ps);
+    processSample(res->lux, res->ps);
 }
 
 void MainWindow::processSample(double lux, int ps) {
@@ -245,15 +255,13 @@ void MainWindow::setAlarmMode(bool alarm) {
             "QFrame#numberCard { background:#c0392b; border:1px solid #e74c3c; border-radius:10px; }"
             "QLabel { color:#ffffff; }");
         m_subText->setText(QStringLiteral("光线不足,建议开灯"));
-        m_statusLine->setText(QStringLiteral("● 告警"));
-        m_statusLine->setStyleSheet("color:#e74c3c;");
+        setStatus(QStringLiteral("● 告警"), QStringLiteral("#e74c3c"));
     } else {
         m_numberCard->setStyleSheet(
             "QFrame#numberCard { background:#181825; border:1px solid #313244; border-radius:10px; }"
             "QLabel { color:#a6e3a1; }");
         m_subText->setText(QStringLiteral("明亮 ✓"));
-        m_statusLine->setText(QStringLiteral("● 运行"));
-        m_statusLine->setStyleSheet("color:#a6e3a1;");
+        setStatus(QStringLiteral("● 运行"), QStringLiteral("#a6e3a1"));
     }
 }
 
@@ -274,7 +282,7 @@ void MainWindow::resetIdleCountdown(int ps) {
 void MainWindow::enterScreenOff() {
     if (m_screenOff) return;
     m_screenOff = true;
-    m_statusLine->setText(QStringLiteral("● 息屏"));
+    setStatus(QStringLiteral("● 息屏"), QString());
     m_overlay->setGeometry(rect());   // 盖住整窗(含菜单栏/状态栏)
     m_overlay->raise();
     m_overlay->show();
@@ -299,7 +307,7 @@ void MainWindow::onBreathTick() {
 // ── 键盘: 空格模拟"手靠近" ─────────────────────────────────────────────────
 void MainWindow::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Space && !event->isAutoRepeat()) {
-        m_sensor->set_held(true);          // 按下 = 手靠近
+        if (m_mock) m_mock->set_near(true);  // 按下 = 手靠近 (只有 Mock 接这个口)
         if (m_screenOff) exitScreenOff();  // 瞬间唤醒
         if (m_idleTimer->isActive()) m_idleTimer->stop();   // 不必等下一个 tick
     }
@@ -308,7 +316,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event) {
 
 void MainWindow::keyReleaseEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Space && !event->isAutoRepeat()) {
-        m_sensor->set_held(false);         // 松开 = 手离开
+        if (m_mock) m_mock->set_near(false);  // 松开 = 手离开
         // 开启"自动息屏"时: 松开(即便暂停)直接启动 10s 倒计时 → 到点息屏。
         if (m_autoSleep && !m_idleTimer->isActive()) m_idleTimer->start(kScreenOffMs);
     }
@@ -335,7 +343,7 @@ void MainWindow::onTogglePause(bool checked) {
     m_paused = checked;
     m_pauseBtn->setText(checked ? QStringLiteral("▶ 继续") : QStringLiteral("⏸ 暂停"));
     if (checked) {
-        m_statusLine->setText(QStringLiteral("● 已暂停"));
+        setStatus(QStringLiteral("● 已暂停"), QString());
     } else if (!m_screenOff) {
         setAlarmMode(m_lastLux < m_threshold);   // 立即恢复运行/告警标签
     }

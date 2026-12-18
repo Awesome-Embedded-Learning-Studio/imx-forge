@@ -70,7 +70,7 @@ window.setWindowTitle("你好 Qt");
 
 ## std::expected:把错误从返回值里救出来
 
-中文的事解决了,接下来是 C++23 真正的主角,`std::expected`。light-meter 里凡是可能失败的操作,`Sensor::init`、`Sensor::query_once`,返回类型全是 `std::expected<...>`,所以这个东西你必须吃透,不然后面读 sensor 那一层会一脸懵。
+中文的事解决了,接下来是 C++23 真正的主角,`std::expected`。light-meter 里凡是可能失败的操作,设备层的 `ILightSensor::open`、`ILightSensor::read`,返回类型全是 `std::expected<...>`,所以这个东西您必须吃透,不然后面读 `examples/common` 那一层会一脸懵。
 
 先说它要解决的问题。一个函数除了返回正常结果,还可能失败,失败的时候得把错误信息告诉调用者。这件事 C 和老 C++ 有好几种做法,每一种都有代价。
 
@@ -115,16 +115,16 @@ int main() {
 
 ### 为什么 light-meter 到处用它
 
-往后翻一眼 light-meter 的 `sensor/sensor.h`,你会看到这两个签名:
+往后翻一眼 `examples/common/device/light_sensor.h`,你会看到这两个签名:
 
 ```cpp
-virtual std::expected<void, InitError> init(bool force_reinit = false) = 0;
-virtual std::expected<SensorData, QueryError> query_once() = 0;
+virtual std::expected<void, DeviceError> open() = 0;
+virtual std::expected<LightSample, DeviceError> read() = 0;
 ```
 
-`init` 可能打开设备失败,所以返回 `expected<void, InitError>`,注意值类型是 `void`,意思是"成功了不带值,只告诉你成功没成功,失败了给你一个 InitError"。`query_once` 成功带一个 `SensorData`,失败带一个 `QueryError`。这正是 `expected` 最典型的用法:把"正常值"和"错误"都塞进返回类型,逼调用者面对失败。第 03 章我们会把这两个签名掰开揉碎讲,这里你只要建立"`expected` 就是 light-meter 错误处理的通用语言"这个印象就行。
+`open` 可能打开设备失败,所以返回 `expected<void, DeviceError>`,注意值类型是 `void`,意思是"成功了不带值,只告诉你成功没成功,失败了给你一个 DeviceError"。`read` 成功带一个 `LightSample`,失败带一个 `DeviceError`。这正是 `expected` 最典型的用法:把"正常值"和"错误"都塞进返回类型,逼调用者面对失败。第 03 章我们会把这两个签名掰开揉碎讲,这里您只要建立"`expected` 就是设备层错误处理的通用语言"这个印象就行。
 
-`InitError` 和 `QueryError` 都是 `enum class`,这是 C++11 引入的作用域枚举,值不会污染外层命名空间,具体下一章讲。
+`DeviceError` 是 `enum class`,这是 C++11 引入的作用域枚举,值不会污染外层命名空间,具体下一章讲。您看 `device.h`,它只有三个值:`NotOpen`(没先 `open` 就读)、`Unavailable`(节点不存在或打不开)、`Io`(读写字节数不对),一套枚举管全部设备,Mock 和真机都走它。
 
 ## 如果你只有 C++17:用 variant 近似
 
@@ -167,11 +167,11 @@ int main() {
 
 MSVC 上中文不乱,靠的就是 `/utf-8` 把源字符集和执行字符集都钉死成 UTF-8,再用 `if(MSVC)` 守住,只在 MSVC 上加。`std::expected<T, E>` 则是 light-meter 错误处理那套话的语法,它把"值或错误"塞进类型,编译器逼着你面对失败那条路,比返回码安全、比异常轻、写起来也比 variant 顺。这俩都是 light-meter 反复用到的基础设施,后面读代码你会一直撞见它们。
 
-下一章我们正式动 light-meter 的第一份代码,`sensor/sensor.h`,那个被 `std::expected` 撑起来的 Sensor 抽象契约。到时候你会发现,刚学的 `expected` 正好就是它返回类型的语言,而 `enum class` 这种 C++ 基础也会一并从零讲起。
+下一章咱们正式动设备层的第一份代码,`examples/common/device/light_sensor.h`,那个被 `std::expected` 撑起来的 `ILightSensor` 契约。到时候你会发现,刚学的 `expected` 正好就是它返回类型的语言,而 `enum class` 这种 C++ 基础也会一并从零讲起。
 
 ## 继续学习
 
 <ChapterNav variant="sub">
   <ChapterLink href="01_setup_qt6_toolchain.md" variant="sub">← 01 装好 Qt6 与 C++23 工具链</ChapterLink>
-  <ChapterLink href="03_sensor_contract.md" variant="sub">03 Sensor 抽象契约 →</ChapterLink>
+  <ChapterLink href="03_sensor_contract.md" variant="sub">03 ILightSensor 抽象契约 →</ChapterLink>
 </ChapterNav>

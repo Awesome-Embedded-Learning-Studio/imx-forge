@@ -2,12 +2,14 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QString>
 #include <QTime>
 
 #include <memory>
 
+#include "device/backend.h"
+#include "device/light_sensor.h"
 #include "ui/chart_view.h"
-#include "sensor.h"
 
 QT_BEGIN_NAMESPACE
 class QCheckBox;
@@ -20,13 +22,19 @@ class QTimer;
 QT_END_NAMESPACE
 
 class BreathingOverlay;
+namespace imxforge {
+class MockLightSensor;
+}
 
 /// 三态: 运行 / 告警(运行态着色变体) / 息屏。ps(接近度)只在幕后驱动唤醒/息屏。
+///
+/// 数据源来自 examples/common 的设备层。backend 是 Mock 时界面把空格键和昼夜相位
+/// 注入 MockLightSensor, 状态栏和标题挂 [MOCK] 角标, 免得把模拟数据当真的。
 class MainWindow : public QMainWindow {
     Q_OBJECT
 
   public:
-    explicit MainWindow(QWidget *parent = nullptr);
+    explicit MainWindow(imxforge::Backend backend, QWidget *parent = nullptr);
     ~MainWindow() override;
 
   protected:
@@ -47,6 +55,7 @@ class MainWindow : public QMainWindow {
   private:
     void buildUi();
     void applyStyles();
+    void setStatus(const QString &text, const QString &color);
 
     void processSample(double lux, int ps);
     void setAlarmMode(bool alarm);
@@ -62,7 +71,10 @@ class MainWindow : public QMainWindow {
     static constexpr int    kScreenOffMs    = 10000;   // 无接近 10s → 息屏
     static constexpr int    kMaxHistory     = 18000;   // CSV 历史上限(~1h @5Hz), 防 OOM
 
-    std::unique_ptr<Sensor> m_sensor;
+    std::unique_ptr<imxforge::ILightSensor> m_sensor;
+    imxforge::MockLightSensor *m_mock = nullptr;  // backend 是 Mock 时非空, 用来注入相位 / 接近
+    QString m_backendTag;                         // Mock 时是 " [MOCK]", 真机时为空
+    QString m_openError;                          // 构造时 open() 失败的原因, 成功为空
 
     ChartView  *m_chart          = nullptr;
     QTimer     *m_sampleTimer    = nullptr;   // 200ms 周期采样

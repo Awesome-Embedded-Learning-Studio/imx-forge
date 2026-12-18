@@ -185,11 +185,11 @@ void BreathingOverlay::paintEvent(QPaintEvent* /*event*/) {
 
 回头看,这一章其实就是把"自己画折线"这件事从动机一路拆到实现:Qt Charts 在 rootfs 里但 light-meter 没用它,是算过账的取舍;QPainter + paintEvent 的自绘套路,屏幕坐标系 Y 轴朝下逼出来的那套映射翻转;真正的环形缓冲长什么样、为什么写入能是 O(1);还有 `update()` 的真相和那个差点骗人的注释。`M_PI` 的坑算个赠品。
 
-light-meter 的桌面 Mock 阶段到这里就讲完了。运行、告警、息屏三态,数据从 MockedSensor 流到 ChartView 自绘的折线,整条软件链路在桌面上跑得明明白白。接下来问题来了:下一章是整个系列的转折点,我们要翻那个 CMake 开关,把 Mock 后端换成真机后端,看看"契约先行"这件事到底扛不扛得住迁移。
+light-meter 的桌面 Mock 阶段到这里就讲完了。运行、告警、息屏三态,数据从 MockLightSensor 流到 ChartView 自绘的折线,整条软件链路在桌面上跑得明明白白。接下来问题来了:下一章是整个系列的转折点,我们要看那条接缝怎么从编译期挪到运行时,同一个二进制在电脑上跑 Mock、在板子上读真机,看看"契约先行"这件事到底扛不扛得住迁移。
 
 ## 继续学习
 
 <ChapterNav variant="sub">
   <ChapterLink href="05_three_state_ui.md" variant="sub">← 05 三态 UI + 状态机</ChapterLink>
-  <ChapterLink href="07_cmake_seam.md" variant="sub">07 THE 接缝:一行 CMake 切后端 →</ChapterLink>
+  <ChapterLink href="07_cmake_seam.md" variant="sub">07 THE 接缝:运行时切后端 →</ChapterLink>
 </ChapterNav>

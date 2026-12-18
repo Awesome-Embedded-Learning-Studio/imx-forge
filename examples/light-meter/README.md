@@ -1,10 +1,9 @@
-# light-meter —— 桌面照度护眼摆件（Mock）
+# light-meter —— 桌面照度护眼摆件
 
 一个常驻工位的小摆件：监测桌面环境光照度 `lux`（国标 GB 50034 规定书桌阅读 ≥ **300 lux**，
 低于此值界面变红提醒开灯），并用接近度 `ps` 实现「手靠近 → 唤醒亮屏；人离开 ~10s → 息屏」。
 
-本阶段为 **Mock**：数据由 `MockedSensor` 产生（正弦波模拟昼夜波动 + 随机抖动），
-**不接真硬件**，Windows + Linux 双平台原生可跑。
+数据源走 [examples/common](../common/README.md) 的设备层。电脑上默认跑 Mock（正弦波模拟昼夜波动 + 随机抖动，按住空格模拟手靠近），板子上默认读 `/dev/ap3216c`，同一个二进制，`--mock` / `--real` 可以强制。
 
 ## 功能
 
@@ -17,7 +16,7 @@
 | P2 | 暂停 / 继续 | 手动停 / 继采样 |
 | P2 | 告警阈值可调 | 滑杆即时改阈值（默认 300） |
 
-> lux 真值换算（raw ALS × 系数）属真机阶段，Mock 直接产物理量。
+> lux 真值换算（raw ALS × 系数）在 `common/device/real/ap3216c.cpp` 里，系数占位 1.0，上板标定后回填。
 
 ## 构建（Windows / Linux 相同）
 
@@ -30,11 +29,21 @@ cmake --build build --config Release
 # Windows: build\Release\light-meter.exe
 ```
 
+CMake 会顺带把 `../common` 编成静态库 `imx_forge_devices`，不需要单独配置。
+
+## 运行
+
+| 命令 | 数据源 |
+|---|---|
+| `light-meter` | 自动：`/dev/ap3216c` 在就用真机，不在退回 Mock。Mock 时标题和状态栏挂 `[MOCK]` |
+| `light-meter --mock` | 强制 Mock |
+| `light-meter --real` | 强制真机。电脑上节点不在时界面照常起来，状态栏显示「设备打不开: device unavailable」，大数字停在 `— lux` |
+
 ## 键位 / 操作
 
 | 操作 | 效果 |
 |---|---|
-| **按住 空格** | 模拟「手靠近」→ `ps` 升高、状态点变化；息屏时瞬间唤醒 |
+| **按住 空格**（仅 Mock） | 模拟「手靠近」→ `ps` 升高、状态点变化；息屏时瞬间唤醒 |
 | **🌙 息屏** | 手动立即进入息屏态（按空格唤醒） |
 | **自动息屏（复选框）** | **默认关闭**；勾选后手离开 ~10s 自动息屏 |
 | **⏸ 暂停 / ▶ 继续** | 停 / 继采样（折线停止滚动） |
@@ -45,17 +54,15 @@ cmake --build build --config Release
 
 ```
 light-meter/
-├── CMakeLists.txt
-├── main.cpp                 # Qt 入口
-├── mainwindow.{h,cpp}       # 三态 UI + 键盘 + 息屏状态机 + CSV 导出(纯代码, 无 .ui)
-├── ui/                      # 自绘控件(一类一文件)
-│   ├── chart_view.{h,cpp}       # QPainter 折线(环形缓冲, 局部刷新)
-│   └── breathing_overlay.{h,cpp}# 息屏遮罩(全黑 + 呼吸点)
-├── sensor/
-│   ├── sensor.{h,cpp}       # 抽象数据源契约(pull 模型, std::expected)
-│   └── mocked/
-│       └── mockedsensor.{h,cpp}  # Mock 数据(正弦 lux + 接近度)
+├── CMakeLists.txt            # add_subdirectory(../common) + 链接 imx_forge_devices
+├── main.cpp                  # 解析 --mock/--real, 建 MainWindow
+├── mainwindow.{h,cpp}        # 三态 UI + 键盘 + 息屏状态机 + CSV 导出(纯代码, 无 .ui)
+├── ui/                       # 自绘控件(一类一文件)
+│   ├── chart_view.{h,cpp}        # QPainter 折线(环形缓冲, 局部刷新)
+│   └── breathing_overlay.{h,cpp} # 息屏遮罩(全黑 + 呼吸点)
 └── README.md
+
+../common/                    # 设备层: ILightSensor 接口 + MockLightSensor + Ap3216cSensor
 ```
 
 ## 三态如何验证
