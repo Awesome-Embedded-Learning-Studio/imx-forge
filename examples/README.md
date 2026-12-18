@@ -7,3 +7,7 @@
 2. Qt（任何QtApp）
 3. driver（跟设备驱动联动的测试）
 4. 和一个复合的，如果是多方面的project（较大型的项目工程）
+
+## common/ —— 共用的设备层
+
+[common/](common/README.md) 放板上外设的接口、Mock 和真机实现（AP3216C 光照、ICM-20608 六轴、蜂鸣器），项目 `add_subdirectory` 进来就能用。电脑上默认跑 Mock 不用接板子，板子上默认读 `/dev` 节点，`--mock` / `--real` 可以强制。[light-meter](light-meter/) 和 [level-tool](level-tool/) 都接在上面。

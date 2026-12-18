@@ -7,6 +7,11 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 
 qt_standard_project_setup()
 
+# 共享设备层: 光照传感器的接口 + Mock + 真机 (/dev/ap3216c)。
+# 后端在运行时用 --mock / --real 切, 不给就按设备节点在不在自动选。
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../common common)
+enable_testing()   # 顶上开一次, ctest 从构建目录就能跑到 common 的 mock_smoke
+
 qt_add_executable(light-meter
     WIN32 MACOSX_BUNDLE
     main.cpp
@@ -16,22 +21,9 @@ qt_add_executable(light-meter
     ui/breathing_overlay.h
     ui/chart_view.cpp
     ui/chart_view.h
-    sensor/sensor.h sensor/sensor.cpp
-    sensor/mocked/mockedsensor.h sensor/mocked/mockedsensor.cpp
 )
 
-target_include_directories(light-meter PUBLIC sensor/)
-
-# 真机后端(可选): /dev/ap3216c 桥接, 仅 Linux/板子(POSIX)。默认 OFF = Mock 后端。
-option(USE_REAL_SENSOR "真机后端 /dev/ap3216c(仅 Linux/板子)" OFF)
-if(USE_REAL_SENSOR)
-    if(WIN32 OR NOT UNIX)
-        message(FATAL_ERROR "USE_REAL_SENSOR 仅 Linux/板子可用(POSIX open/read/close)")
-    endif()
-    target_sources(light-meter PRIVATE
-        sensor/ap3216c/ap3216c_sensor.h sensor/ap3216c/ap3216c_sensor.cpp)
-    target_compile_definitions(light-meter PRIVATE USE_REAL_SENSOR=1)
-endif()
+target_include_directories(light-meter PRIVATE ui/)
 
 # 源文件为 UTF-8(无 BOM), 含中文; 告知 MSVC 以 UTF-8 解释源与执行字符集。
 if(MSVC)
@@ -42,6 +34,7 @@ target_link_libraries(light-meter
     PRIVATE
         Qt::Core
         Qt::Widgets
+        imx_forge_devices
 )
 
 install(TARGETS light-meter

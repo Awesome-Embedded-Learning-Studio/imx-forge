@@ -61,7 +61,7 @@ export default defineProject({
             title: '驱动与实战',
             links: [
               { text: '驱动开发', link: '/tutorial/driver/' },
-              { text: '应用项目 light-meter', link: '/tutorial/project/' },
+              { text: '应用项目', link: '/tutorial/project/' },
               { text: '完整系统构建', link: '/tutorial/build/04_full_system_build' },
             ],
           },
@@ -248,6 +248,12 @@ export default defineProject({
       desc: '从桌面 Mock 到板子真机 —— 一个嵌入式 Qt 工程的完整造法',
     },
     {
+      src: '/tutorial/project/level-tool/board.jpg',
+      href: '/tutorial/project/level-tool/',
+      title: 'level-tool 电子水平仪',
+      desc: '倾角公式、纯算法层、自绘气泡圆盘,到板子上歪过阈值会响',
+    },
+    {
       src: '/linux7.png',
       href: '/tutorial/kernel/',
       title: '主线 Linux 7 运行',
@@ -345,7 +351,7 @@ export default defineProject({
         no: '阶段 4',
         name: '驱动与实战',
         dir: 'driver-dev',
-        desc: '字符设备 → 设备树 → pinctrl/GPIO → I2C/SPI/RTC/触摸/音频,再到 light-meter 完整产品级项目 —— 本教程的核心重头戏。',
+        desc: '字符设备 → 设备树 → pinctrl/GPIO → I2C/SPI/RTC/触摸/音频,再到 light-meter、level-tool 两个完整产品级项目 —— 本教程的核心重头戏。',
         status: 'reviewing',
         link: '/tutorial/#驱动与实战',
       },

@@ -48,7 +48,7 @@
 
 ### QEMU 工程后续
 
-- [ ] **P2** icm20608 数据面修复（spi FIFO 字打包 quirk，修通后 A2/B2/C3 解卡）
+- [ ] **P2** icm20608 数据面修复（spi FIFO 字打包 quirk，修通后 B2/C3 可在模拟器上验；A2 已走真板，不再卡这条）
 - [ ] **P2** gt911 双 Begin/release 丢失修复（根因已定位：poll 间隙 INT idle 电平）
 - [ ] **P2** QEMU 升版 11.2 rebase（16 连发 patch）+ U-Boot 启动链，2026-12 里程碑统一做
 - [ ] **P2 卫生** apply_patches.sh 对 qemu 组件加豁免声明或警告
@@ -102,7 +102,8 @@ Buildroot 后续阅读和模拟卷末尾的翻页检查已并入[专题返回路
 
 - [ ] **P1** C1 touch-paint 触摸画板（host-mouse 桥已验证 evdev→Qt 全链）
 - [ ] **P2** C3 sensor-dashboard 仪表盘（旗舰前置）
-- [ ] **P2** A2 level-tool / B2 knock-detector（卡 icm20608 数据面）
+- [x] **P2** A2 level-tool 电子水平仪（#111，2026-12-18 真板验收通过，记录见第八节）
+- [ ] **P2** B2 knock-detector（icm20608 真板链路已通，模拟器数据面待修）
 - [ ] **P3** C2 voice-recorder（卡 wm8960 无音频模型，排最后）
 
 ### 打包与部署
@@ -224,6 +225,10 @@ Buildroot 后续阅读和模拟卷末尾的翻页检查已并入[专题返回路
 ---
 
 ## 八、已完成归档（证据可查）
+
+### 2026-12 A2 电子水平仪真板验收
+
+- [x] **P2** A2 level-tool（#111，承接 #94）真板验收通过（2026-12-18）。环境：正点原子 i.MX6ULL，内核 `out/linux` 的 7.2.9-dirty 经 tftp 加载，dtb 按 `driver/device_tree/alpha-board/linux/imx6ull-aes.dtsi` 重编（带 icm20608 与 beep 节点），根文件系统走 Ganesha NFS 挂 `out/release-latest/rootfs`。串口记录：`beep beep: Beep driver loaded successfully`、`icm20608 spi2.0: icm20608 probe success`，`/dev/beep` 与 `/dev/icm20608` 出现；Qt linuxfb 上屏，中文用 Noto Sans CJK SC；`printf '\x00' > /dev/beep` 响，倾斜过阈蜂鸣器响。代码在 `examples/level-tool` 与 `examples/common`（设备层，light-meter 已迁入，教程 02 到 11 同步对齐），真机照片与蜂鸣 GIF 在 `examples/level-tool/board.jpg`、`board-beep.gif`，完整视频挂 #111，提交后在此补哈希。顺手对齐的两处：教程 04 章写字节的说明（驱动比的是数字 0 和 1，不是字符）、教程 10 章 `QT_QPA_PLATFORM_PLUGIN_PATH` 要指到 `platforms` 目录本身。上板过程中补进 rootfs 的运行时依赖：tslib 1.24、Noto Sans CJK，`build-buildroot.sh --with-qt6` 的拷贝清单该加上这两样。
 
 ### 2026-12 复核
 

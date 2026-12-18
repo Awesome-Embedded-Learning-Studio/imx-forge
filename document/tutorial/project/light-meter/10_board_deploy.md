@@ -32,10 +32,11 @@ CMake 管这件事的标准机制是工具链文件,一个 `.cmake` 文件,配�
 ```bash
 cmake -B build-board \
     -DCMAKE_TOOLCHAIN_FILE=<你的 toolchain.cmake 路径> \
-    -DCMAKE_PREFIX_PATH=<板子 sysroot 里的 Qt6 路径> \
-    -DUSE_REAL_SENSOR=ON
+    -DCMAKE_PREFIX_PATH=<板子 sysroot 里的 Qt6 路径>
 cmake --build build-board
 ```
+
+您不用再给什么后端开关。`examples/common` 的真机后端全是 POSIX 的 `open` / `read`,交叉编译时一起编进去,板子上跑起来它按 `/dev/ap3216c` 在不在自己选,要强制就在启动时加 `--real`。
 
 工具链文件里大致是这几行,指定目标系统和交叉编译器:
 
@@ -59,7 +60,7 @@ set(CMAKE_FIND_ROOT_PATH <板子 sysroot>)
 
 ```bash
 export QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0
-export QT_QPA_PLATFORM_PLUGIN_PATH=/usr/lib/qt6/plugins
+export QT_QPA_PLATFORM_PLUGIN_PATH=/usr/lib/qt6/plugins/platforms
 export QT_QPA_FB_TSLIB=1
 export TSLIB_TSDEVICE=/dev/input/eventN      # N 要你自己发现,见下一节
 export TSLIB_FBDEVICE=/dev/fb0
@@ -67,7 +68,7 @@ export TSLIB_PLUGINDIR=/usr/lib/ts
 export TSLIB_CALIBFILE=/etc/pointercal
 ```
 
-逐个说。`QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0` 告诉 Qt 用 linuxfb 这个平台插件,直接画到 framebuffer,不需要 X 或 Wayland,这正合适没有 GPU 的 i.MX6ULL,并且 framebuffer 设备是 `/dev/fb0`。`QT_QPA_PLATFORM_PLUGIN_PATH` 指向 Qt 平台插件目录,板子上通常是 `/usr/lib/qt6/plugins`,不对的话以你 rootfs 实际为准。`QT_QPA_FB_TSLIB=1` 是告诉 linuxfb 插件"触摸输入从 tslib 走,别自己去读 event 设备"。
+逐个说。`QT_QPA_PLATFORM=linuxfb:fb=/dev/fb0` 告诉 Qt 用 linuxfb 这个平台插件,直接画到 framebuffer,不需要 X 或 Wayland,这正合适没有 GPU 的 i.MX6ULL,并且 framebuffer 设备是 `/dev/fb0`。`QT_QPA_PLATFORM_PLUGIN_PATH` 要指向 **platforms 目录本身**,板子上是 `/usr/lib/qt6/plugins/platforms`,少写一层 Qt 就找不到插件,而且它报的是 "Could not find the Qt platform plugin",看不出是路径语义的问题。您开 `QT_DEBUG_PLUGINS=1` 看 "checking directory path" 那几行就明白:Qt 对这个变量不再拼 `/platforms/`,对程序所在目录才拼。`QT_QPA_FB_TSLIB=1` 是告诉 linuxfb 插件"触摸输入从 tslib 走,别自己去读 event 设备"。
 
 下面那一组 `TSLIB_*` 是 tslib 触摸校准的标配。tslib 是一层触摸事件过滤和校准,Qt 不直接读原始触摸 event,而是从校准后的事件流读坐标。`TSLIB_TSDEVICE` 指向触摸屏的 input 事件设备,这个特别关键,下一节专门讲怎么发现它,千万别照抄 `event0`。`TSLIB_FBDEVICE` 是 framebuffer,和上面的 fb0 一致。`TSLIB_PLUGINDIR` 是 tslib 滤镜插件目录,`TSLIB_CALIBFILE` 是校准结果存放位置。
 
