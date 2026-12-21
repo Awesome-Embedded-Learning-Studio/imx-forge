@@ -14,14 +14,12 @@ export default defineProject({
     { code: 'zh-CN', label: '中文', default: true },
   ],
 
-  // 顶层导航 = 7 个学习分区 + 速查 + 更多，与侧栏分区（见 sidebar.sections）一一对应。
-  // 读者向（教程）与维护者向（架构/CI/脚本/发布）分开，后者统一收进「更多」。
-  // 顶层导航 = 7 个学习分区 + 更多。每个分区项「文字」是链接(点击直达分区总览),
+  // 每个分区项「文字」是链接(点击直达分区总览),
   // 「右侧箭头」展开二级菜单(列出该分区包含的章节)。这是主题覆盖后的复合行为
   // (见 site/.vitepress/theme/components/NavSplitItem.vue):VitePress 内置版
   // 只要项里有 link 就会丢掉 items,所以必须覆盖。
   // 顶栏 = 4 个一级入口 + 教程 mega menu。
-  // 教程把 7 个学习分区摊成一屏,其余三组收二级菜单:导航最小宽度从 938px 降到
+  // 教程把学习分区摊成一屏,其余三组收二级菜单:导航最小宽度从 938px 降到
   // 700 出头,1100px 视口下不再把右侧内容挤出屏幕(旧配置 10 项,1100px 就开始切)。
   // 首页入口由左侧 logo 承担,GitHub 入口由右上角 socialLinks 图标承担,不再占导航位。
   nav: {
@@ -46,6 +44,14 @@ export default defineProject({
               { text: '按需补习 Linux 命令', link: '/tutorial/linux-basics/' },
               { text: 'Docker 教程', link: '/tutorial/start/06_docker_basics' },
               { text: '开发环境配置', link: '/tutorial/workflow/' },
+            ],
+          },
+          {
+            title: '系统基础',
+            links: [
+              { text: '嵌入式 Linux 系统基础', link: '/tutorial/system-basics/' },
+              { text: '从一个单片机工程说起', link: '/tutorial/system-basics/01-system/01-firmware' },
+              { text: '用 QEMU 启动第一个进程', link: '/tutorial/system-basics/01-system/06-first-boot' },
             ],
           },
           {
@@ -84,13 +90,8 @@ export default defineProject({
             links: [
               { text: '命令速查', link: '/tutorial/commands/' },
               { text: '第三方支持', link: '/tutorial/third_party/' },
-            ],
-          },
-          {
-            title: '全部教程',
-            links: [
               { text: '教材目录与编写进度', link: '/todo/catalog' },
-              { text: '7 个学习分区总览', link: '/tutorial/' },
+              { text: '学习分区总览', link: '/tutorial/' },
               { text: '来稿与投稿', link: '/tutorial/contrib/' },
             ],
           },
@@ -149,12 +150,13 @@ export default defineProject({
       { name: 'reference', srcDir: 'reference', urlPrefix: '/reference' },
     ],
 
-    // /tutorial/ 总览页的侧栏:只列 7 个分区与来稿,不再展开 18 个目录 288 篇。
+    // 总览页只列分区与来稿。
     extra: {
       '/tutorial/': [
         { text: '教程总览', link: '/tutorial/' },
         { text: '快速上手', link: '/tutorial/#快速上手' },
         { text: '环境与基础', link: '/tutorial/#环境与基础' },
+        { text: '系统基础', link: '/tutorial/#系统基础' },
         { text: '系统构建', link: '/tutorial/#系统构建' },
         { text: '驱动与实战', link: '/tutorial/#驱动与实战' },
         { text: '模拟与调试', link: '/tutorial/#模拟与调试' },
@@ -183,6 +185,7 @@ export default defineProject({
         ],
       },
       { slug: 'foundations', title: '环境与基础', dirs: ['linux-basics', 'workflow'] },
+      { slug: 'system-basics', title: '系统基础', dirs: ['system-basics'] },
       {
         slug: 'system-build',
         title: '系统构建',
@@ -305,16 +308,17 @@ export default defineProject({
     },
   ],
 
-  // 首页七个学习分区紧凑列表:一行一个分区,篇数是各分区物理目录下 .md 的实际计数
+  // 首页学习分区紧凑列表:一行一个分区,篇数是各分区物理目录下 .md 的实际计数
   // (快速上手跨目录精选,按入口数写)。目录增删后要回来更新这里的数字。
   homeSections: [
     { no: '01', title: '快速上手', desc: '从串口记录认识 Linux，选择适合自己的第一次实验。', count: '5 个入口', link: '/tutorial/#快速上手' },
     { no: '02', title: '环境与基础', desc: '按需查阅 Linux 命令和开发环境配置。', count: '45 篇', link: '/tutorial/#环境与基础' },
-    { no: '03', title: '系统构建', desc: '用 U-Boot 引导内核，用 Buildroot 生成根文件系统。', count: '94 篇', link: '/tutorial/#系统构建' },
-    { no: '04', title: '驱动与实战', desc: '通过驱动控制板载设备，把光照读数显示在应用里。', count: '128 篇', link: '/tutorial/#驱动与实战' },
-    { no: '05', title: '模拟与调试', desc: '没有板子怎么跑,跑不通怎么查。', count: '14 篇', link: '/tutorial/#模拟与调试' },
-    { no: '06', title: '烧录与进阶', desc: '镜像写进 SD 卡或 eMMC,构建流程工程化。', count: '16 篇', link: '/tutorial/#烧录与进阶' },
-    { no: '07', title: '速查与参考', desc: '命令、参数、第三方组件,不按顺序读。', count: '6 篇', link: '/tutorial/#速查与参考' },
+    { no: '03', title: '系统基础', desc: '从单片机的 main 出发，在 QEMU 里观察 Linux 怎样运行第一个进程。', count: '从第一卷读起', link: '/tutorial/system-basics/' },
+    { no: '04', title: '系统构建', desc: '用 U-Boot 引导内核，用 Buildroot 生成根文件系统。', count: '94 篇', link: '/tutorial/#系统构建' },
+    { no: '05', title: '驱动与实战', desc: '通过驱动控制板载设备，把光照读数显示在应用里。', count: '128 篇', link: '/tutorial/#驱动与实战' },
+    { no: '06', title: '模拟与调试', desc: '没有板子怎么跑,跑不通怎么查。', count: '14 篇', link: '/tutorial/#模拟与调试' },
+    { no: '07', title: '烧录与进阶', desc: '镜像写进 SD 卡或 eMMC,构建流程工程化。', count: '16 篇', link: '/tutorial/#烧录与进阶' },
+    { no: '08', title: '速查与参考', desc: '命令、参数、第三方组件,不按顺序读。', count: '6 篇', link: '/tutorial/#速查与参考' },
   ],
 
   // 首页学习路线图:阶段卡 + 状态徽标 + 章数。
@@ -341,6 +345,14 @@ export default defineProject({
       },
       {
         no: '阶段 3',
+        name: '系统基础',
+        dir: 'system-basics',
+        desc: '读 ARM 启动规范，在虚拟机里启动自己的 C 程序，查清哪个文件决定了运行结果。',
+        status: 'reviewing',
+        link: '/tutorial/system-basics/',
+      },
+      {
+        no: '阶段 4',
         name: '系统构建',
         dir: 'system-build',
         desc: '按本仓配置构建引导程序和内核。Buildroot 负责根文件系统，手工组装 BusyBox 的过程供选读。',
@@ -348,7 +360,7 @@ export default defineProject({
         link: '/tutorial/#系统构建',
       },
       {
-        no: '阶段 4',
+        no: '阶段 5',
         name: '驱动与实战',
         dir: 'driver-dev',
         desc: '字符设备 → 设备树 → pinctrl/GPIO → I2C/SPI/RTC/触摸/音频,再到 light-meter、level-tool 两个完整产品级项目 —— 本教程的核心重头戏。',
@@ -356,7 +368,7 @@ export default defineProject({
         link: '/tutorial/#驱动与实战',
       },
       {
-        no: '阶段 5',
+        no: '阶段 6',
         name: '模拟与调试',
         dir: 'emulation',
         desc: '没板子也能跑:mcimx6ul-evk + 16 个外设模型补丁;gdbserver 远程调试、strace/core dump、串口日志读法。',
@@ -364,7 +376,7 @@ export default defineProject({
         link: '/tutorial/#模拟与调试',
       },
       {
-        no: '阶段 6',
+        no: '阶段 7',
         name: '烧录与进阶',
         dir: 'flashing',
         desc: '存储介质与分区、i.MX6ULL 启动流程与偏移、整包镜像设计、SD/UUU+eMMC 烧录;构建目录、patch 工作流与 rootfs overlay。',
@@ -372,7 +384,7 @@ export default defineProject({
         link: '/tutorial/#烧录与进阶',
       },
       {
-        no: '阶段 7',
+        no: '阶段 8',
         name: '速查与参考',
         dir: 'cheatsheet',
         desc: '镜像构建/检查/存储/烧录命令速查,第三方组件说明,以及脚本手册与参考手册索引。',

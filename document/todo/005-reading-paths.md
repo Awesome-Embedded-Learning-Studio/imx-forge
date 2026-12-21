@@ -19,7 +19,7 @@ estimated_effort: medium
 
 ## Current Assets
 
-[入门页](../tutorial/start/00_roadmap.md)和[工具链一课](../tutorial/start/01_start_from_toolchain.md)已经用 `armv7l` 把两次练习接起来。[教程目录](../tutorial/)保留七个分区，供查资料。页脚的[上下章组件][nav]按当前分区的侧栏顺序找相邻页面。
+[入门页](../tutorial/start/00_roadmap.md)和[工具链一课](../tutorial/start/01_start_from_toolchain.md)已经用 `armv7l` 把两次练习接起来。[教程目录](../tutorial/)按分区供读者查资料。页脚的[上下章组件][nav]按当前分区的侧栏顺序找相邻页面。
 
 ## Gaps
 

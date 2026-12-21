@@ -71,6 +71,8 @@ uname -m
 
 ## 接下来去哪里？
 
+如果您还在想“复位以后到底是谁调用了我的 `main`”，可以从[嵌入式 Linux 系统基础](../system-basics/)接着读。咱们会用一份小夜灯程序，在虚拟机里看 Linux 怎样启动它。第一篇只读 C 和内核文档，不用安装工具。
+
 从这里跟着学，咱们先在开发电脑上为板子编译 C 程序，再回头看这套系统怎样从源码构建。等到想让程序读到真实光照，就沿着设备文件找到内核驱动。已经在做项目的读者可以直接看[光照计](../project/light-meter/)，需要查某个部件时可以翻[教程目录](../)。
 
 如果开发电脑用 Windows，还没有 Linux 环境，可以用 [WSL2](../linux-basics/01-environment/ch01-wsl2.md) 在 Windows 里打开一个 Linux 终端。不熟悉命令行，先练[打开终端](../linux-basics/02-commandline/ch06-shell.md)和[切换目录](../linux-basics/02-commandline/ch07-navigate.md)，能找到自己的工作目录就回到这里。

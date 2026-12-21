@@ -2,22 +2,23 @@
 title: 教程
 ---
 
-<PageHeader title="教程目录" description="按手头的问题查资料。七个分区不需要从头读到尾。" />
+<PageHeader title="教程目录" description="按手头的问题查资料。各个分区不需要从头读到尾。" />
 
 会用 C 写单片机程序，第一次接触 Linux？从[一段串口记录](start/00_roadmap.md)开始。没有板子也能做第一道练习。已经在做项目，可以直接看[光照计](project/light-meter/)的硬件要求和示例。
 
 下方按专题列出现有文章。想按学习顺序选课，或只看暂时不需要开发板的章节，请看[教材目录与编写进度](../todo/catalog.md)。
 
-## 七个分区
+## 学习分区
 
 <ChapterNav>
   <ChapterLink num="1" href="start/00_roadmap">快速上手：从单片机到嵌入式 Linux</ChapterLink>
   <ChapterLink num="2" href="linux-basics/">环境与基础：查 Linux 命令和开发工具</ChapterLink>
-  <ChapterLink num="3" href="../QUICK_START">系统构建：从源码生成启动镜像</ChapterLink>
-  <ChapterLink num="4" href="driver/">驱动与实战 —— 字符设备到板级外设,收口到产品级项目</ChapterLink>
-  <ChapterLink num="5" href="emu/">模拟与调试 —— 没有板子怎么跑,跑不通怎么查</ChapterLink>
-  <ChapterLink num="6" href="flash/">烧录与进阶 —— 镜像写进卡或 eMMC,构建流程工程化</ChapterLink>
-  <ChapterLink num="7" href="commands/">速查与参考 —— 命令、脚本、参数,不按顺序读</ChapterLink>
+  <ChapterLink num="3" href="system-basics/">系统基础：从上电到运行自己的 C 程序</ChapterLink>
+  <ChapterLink num="4" href="../QUICK_START">系统构建：从源码生成启动镜像</ChapterLink>
+  <ChapterLink num="5" href="driver/">驱动与实战：从字符设备到板级外设和应用</ChapterLink>
+  <ChapterLink num="6" href="emu/">模拟与调试：没有板子怎么跑，跑不通怎么查</ChapterLink>
+  <ChapterLink num="7" href="flash/">烧录与进阶：把镜像写进卡或 eMMC</ChapterLink>
+  <ChapterLink num="8" href="commands/">速查与参考：查命令、脚本、参数，不按顺序读</ChapterLink>
 </ChapterNav>
 
 ## 怎么选
@@ -26,6 +27,7 @@ title: 教程
 | --- | --- |
 | 会写 C，还没用过 Linux 终端 | [终端入门](linux-basics/02-commandline/ch06-shell.md)和[切换目录](linux-basics/02-commandline/ch07-navigate.md) |
 | 已经能登录，想编一个给板子运行的程序 | [安装交叉编译工具链](start/01_start_from_toolchain.md) |
+| 会写单片机程序，想弄清楚谁调用了我的 main | [嵌入式 Linux 系统基础](system-basics/) |
 | 想从源码做出一个能开机的镜像 | [快速开始](../QUICK_START.md) |
 | 已经能开机,想写驱动 | [驱动与实战](driver/) |
 | 板子还没到 / 卡住查不出来 | [模拟与调试](emu/) |
@@ -54,6 +56,10 @@ title: 教程
   <ChapterLink href="start/06_docker_basics">Docker 教程 —— ARM GNU Toolchain 15.2 一条命令起环境</ChapterLink>
   <ChapterLink href="workflow/">开发环境配置 —— WSL2 / Remote-SSH / 串口 / clangd / 传文件</ChapterLink>
 </ChapterNav>
+
+### 系统基础
+
+原来改完一行 C 就重新下载固件，现在该换哪一个文件？从[一份单片机工程](system-basics/01-system/01-firmware.md)开始，沿着上电次序读 ARM 启动规范。进入[系统基础课](system-basics/)后，可以在电脑上用 QEMU 模拟一块通用 ARM 板，让自己的程序成为 Linux 启动的第一个用户进程。
 
 ### 系统构建
 

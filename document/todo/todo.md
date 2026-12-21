@@ -12,6 +12,7 @@
 
 | 条目 | 状态 | 验证到哪一层 | 备注 |
 |---|---|---|---|
+| [在 QEMU 上学习嵌入式 Linux 系统基础](../tutorial/system-basics/) | 进行中 | [内存包直启](../tutorial/system-basics/01-system/06-first-boot.md)、[动态加载器缺失](../tutorial/system-basics/05-labs/04-loader.md)和 [U-Boot 双分区引导](../tutorial/system-basics/05-labs/06-boot.md)在 ARM32 `virt` 上复做。 | `main` 工作区，[五卷正文](imx-forge-教程目录.md#嵌入式-linux-系统基础)待试读。独立于板级镜像复建和登录验收。 |
 | [让读者登录后运行并替换自己的 ARM 程序](001-first-session.md) | 未开始 | [现有示例](../tutorial/start/01_start_from_toolchain.md)检查了编译目标，未证明程序在目标系统运行。 | 可先写电脑练习。两端复做需要同版试跑包。 |
 | [从源码重建系统并准备两套试跑材料](002-rebuild-system.md) | 未开始 | [QEMU 自动构建](https://github.com/Awesome-Embedded-Learning-Studio/imx-forge/actions/runs/46277829666)到登录提示符。旧版开发板记录另计。 | 先核对快速开始和实际输出路径，再从干净目录复做。 |
 | [把光照采样和 LED 控制接进同一个 C 程序](003-nightlight.md) | 未开始 | [采样](../tutorial/driver/08_i2c_ap3216c_driver/06_build_and_test.md)和[点灯](../tutorial/driver/03_platform_led_driver/06_build_and_test.md)各有示例，组合行为未测。 | 暂选无屏小夜灯，承接 #94 和 #95。部署沿用第一次运行程序的步骤。 |

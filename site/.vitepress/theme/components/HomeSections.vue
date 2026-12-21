@@ -2,7 +2,7 @@
 import { withBase } from 'vitepress'
 import type { HomeSectionItem } from '../../config/schema'
 
-// 首页七个学习分区:一行一个分区,编号 + 名称 + 一句话 + 篇数。
+// 首页学习分区:一行一个分区,编号 + 名称 + 一句话 + 篇数。
 // 原来的 9 张同重特性卡看不出主次,这里换成清单式:扫一眼就知道全站有哪些分区。
 defineProps<{ sections: HomeSectionItem[] }>()
 </script>
@@ -10,7 +10,7 @@ defineProps<{ sections: HomeSectionItem[] }>()
 <template>
   <section v-if="sections?.length" class="home-sections">
     <div class="home-sections__head">
-      <h2 class="home-sections__title">七个学习分区</h2>
+      <h2 class="home-sections__title">学习分区</h2>
       <p class="home-sections__sub">按「你现在想解决什么」分，不按目录结构。</p>
     </div>
 

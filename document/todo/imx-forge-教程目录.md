@@ -13,15 +13,16 @@ outline: [2, 3]
 |---|---|---|
 | 一 | [看懂串口并登录](#看懂串口并登录) | 记有内核版本和处理器架构的启动记录 |
 | 二 | [运行第一个 C 程序](#运行第一个-c-程序) | 同一次启动中替换程序前后的输出 |
-| 三 | [沿着日志看系统启动](#沿着日志看系统启动) | 能标出引导程序、内核和用户进程的日志 |
-| 四 | [从源码复建基础系统](#从源码复建基础系统) | 同版 SD 卡镜像和模拟器直启文件 |
-| 五 | [让应用处理真实输入](#让应用处理真实输入) | 可回放的光照样本和启动诊断工具 |
-| 六 | [写驱动做一盏小夜灯](#写驱动做一盏小夜灯) | 读数、亮灭决定与实际灯态的对照记录 |
-| 七 | [把项目装进镜像](#把项目装进镜像) | 可复建的项目镜像与结课复验记录 |
-| 八 | [外设与图形项目选读](#外设与图形项目选读) | 按已有器材选一项实验，保留设备配置和测试结果 |
+| 三 | [嵌入式 Linux 系统基础](#嵌入式-linux-系统基础) | 在通用虚拟板上修改一个条件，解释日志为什么改变 |
+| 四 | [沿着日志看系统启动](#沿着日志看系统启动) | 能标出引导程序、内核和用户进程的日志 |
+| 五 | [从源码复建基础系统](#从源码复建基础系统) | 同版 SD 卡镜像和模拟器直启文件 |
+| 六 | [让应用处理真实输入](#让应用处理真实输入) | 可回放的光照样本和启动诊断工具 |
+| 七 | [写驱动做一盏小夜灯](#写驱动做一盏小夜灯) | 读数、亮灭决定与实际灯态的对照记录 |
+| 八 | [把项目装进镜像](#把项目装进镜像) | 可复建的项目镜像与结课复验记录 |
+| 九 | [外设与图形项目选读](#外设与图形项目选读) | 按已有器材选一项实验，保留设备配置和测试结果 |
 | 附录 | [随用随查](#随用随查) | 查完回到刚才的操作，不计入编写进度 |
 
-**怎么读**：只做应用可以从第二篇接第五篇。想写驱动，先完成第三、四篇，补第五篇的文件读写，再进第六篇。没有板子可以跟「共读」「电脑」章节，有配套文件后再做「QEMU」和「目标系统」章节。后者可用开发板或模拟器，真实接线和外设反应单独验证。
+**怎么读**：只做应用可以从第二篇接[处理真实输入](#让应用处理真实输入)。想写驱动，可以从系统基础读到复建系统，补完文件读写后接[小夜灯驱动](#写驱动做一盏小夜灯)。没有板子可以跟「共读」「电脑」章节，有配套文件后再做「QEMU」和「目标系统」章节。后者可用开发板或模拟器，真实接线和外设反应单独验证。
 
 **怎么更新**：本页是小节编写进度的唯一来源。每行写一个小节，写好后把 `- [ ]` 改为 `- [x]` 并在该行链接正文。仅有相关材料、还需改写或补步骤的保留空框。网站重新构建时按勾选数统计，不依靠手填百分比。每章的「动手检查」是读者要做的事，实验复验与整项验收留在链接的待办页，写完不代表已测。
 
@@ -115,6 +116,114 @@ outline: [2, 3]
 动手检查：解释输入 120 时为什么输出「灭」。结课时还用这个数，届时只改配置。
 
 **进展**：[无屏小夜灯](003-nightlight.md)是拟写项目，测试输入是为了检查代码，不能当作实测照度。
+
+## 嵌入式 Linux 系统基础
+
+[系统基础课入口](../tutorial/system-basics/) · [教学待办](todo.md#首批教学待办)。在 QEMU 通用 ARM 虚拟板上理解系统的组成，再回到 i.MX6ULL 对照板级实验。
+
+### 共读 · 认识嵌入式 Linux 系统
+
+- [x] [从一个单片机工程说起](../tutorial/system-basics/01-system/01-firmware.md)
+- [x] [一块运行 Linux 的板子有什么不同](../tutorial/system-basics/01-system/02-hardware.md)
+- [x] [谁在 CPU 复位后运行](../tutorial/system-basics/01-system/03-reset.md)
+- [x] [认识 Linux 系统的组成](../tutorial/system-basics/01-system/04-components.md)
+- [x] [这些东西存在哪里](../tutorial/system-basics/01-system/05-storage.md)
+
+动手检查：读一份镜像头，区分文件偏移和内存地址。给一份整卡镜像和一个文件系统，指出根设备名的差别。
+
+**进展**：概念和日志可直接读。亲手导出设备树需安装 QEMU，检查分区只用电脑上的普通文件。
+
+### QEMU · 认识系统：启动自己的第一个进程
+
+- [x] [第一次用 QEMU 启动 Linux](../tutorial/system-basics/01-system/06-first-boot.md)
+- [x] [阅读自己的第一份启动日志](../tutorial/system-basics/01-system/07-boot-log.md)
+
+动手检查：只改阈值，输入 120 验证程序包已经更新。故意写错启动路径，再从串口找出最早出现的错误。
+
+**进展**：用 ARM32 `virt` 和内存文件包直启。这里不运行 U-Boot，也没有登录程序。
+
+### QEMU · U-Boot 基础
+
+- [x] [为什么需要 Bootloader](../tutorial/system-basics/02-uboot/01-bootloader.md)
+- [x] [U-Boot 也是一个程序](../tutorial/system-basics/02-uboot/02-program.md)
+- [x] [从复位到 U-Boot](../tutorial/system-basics/02-uboot/03-boot-media.md)
+- [x] [认识 U-Boot 命令行](../tutorial/system-basics/02-uboot/04-console.md)
+- [x] [从存储介质读取文件](../tutorial/system-basics/02-uboot/05-load.md)
+- [x] [U-Boot 环境变量](../tutorial/system-basics/02-uboot/06-environment.md)
+- [x] [内核镜像到底是什么](../tutorial/system-basics/02-uboot/07-images.md)
+- [x] [U-Boot 怎样启动 Linux](../tutorial/system-basics/02-uboot/08-bootz.md)
+- [x] [U-Boot 和 Linux 如何交接](../tutorial/system-basics/02-uboot/09-handoff.md)
+- [x] [手动引导一次 Linux](../tutorial/system-basics/02-uboot/10-manual-boot.md)
+
+动手检查：在引导提示符下找出内核和设备树的地址，解释启动参数怎样交给内核。
+
+**进展**：与[板级 U-Boot 移植](../tutorial/uboot/)分开，使用通用虚拟板练习。
+
+### 电脑 · Linux 内核基础：程序与内存
+
+- [x] [Linux 内核究竟是什么](../tutorial/system-basics/03-kernel/01-kernel.md)
+- [x] [为什么需要区分内核空间和用户空间](../tutorial/system-basics/03-kernel/02-privilege.md)
+- [x] [从一个 C 程序认识系统调用](../tutorial/system-basics/03-kernel/03-syscall.md)
+- [x] [程序是怎样运行起来的](../tutorial/system-basics/03-kernel/04-process.md)
+- [x] [为什么多个程序能同时运行](../tutorial/system-basics/03-kernel/05-scheduling.md)
+- [x] [程序看到的地址是真的吗](../tutorial/system-basics/03-kernel/06-address.md)
+- [x] [Linux 怎样管理内存](../tutorial/system-basics/03-kernel/07-memory.md)
+
+动手检查：对照程序打印的地址、进程号和运行记录，验证两个进程如何分别使用自己的变量。
+
+**进展**：把内核管理资源的行为与单片机程序对照，板级配置见[内核移植](../tutorial/kernel/)。
+
+### QEMU · Linux 内核基础：设备和内核启动
+
+- [x] [Linux 怎样处理硬件中断](../tutorial/system-basics/03-kernel/08-interrupts.md)
+- [x] [Linux 为什么把设备表示成文件](../tutorial/system-basics/03-kernel/09-device-files.md)
+- [x] [内核如何认识板子上的硬件](../tutorial/system-basics/03-kernel/10-devicetree.md)
+- [x] [内核模块是什么](../tutorial/system-basics/03-kernel/11-modules.md)
+- [x] [Linux 内核怎样启动](../tutorial/system-basics/03-kernel/12-startup.md)
+- [x] [从哪里观察正在运行的内核](../tutorial/system-basics/03-kernel/13-observe.md)
+
+动手检查：对照 PL011 节点与串口记录，区分硬件中断号、Linux 逻辑中断号和字符设备号。
+
+**进展**：模块练习止于交叉编译和读取模块信息，不需要加载到开发电脑或板子。
+
+### 电脑 · 根文件系统基础：从目录看挂载
+
+- [x] [什么是根文件系统](../tutorial/system-basics/04-rootfs/01-root.md)
+- [x] [Linux 的目录是怎样组织的](../tutorial/system-basics/04-rootfs/02-directories.md)
+- [x] [文件系统和存储设备](../tutorial/system-basics/04-rootfs/03-mount.md)
+
+动手检查：给镜像里的一份文件换内容，分清当前挂载的文件系统与镜像内部的目录。
+
+**进展**：离线查看 ext4 和查询当前挂载都不要求插卡。
+
+### QEMU · 根文件系统基础：从根设备到用户程序
+
+- [x] [Linux 怎样找到根文件系统](../tutorial/system-basics/04-rootfs/04-root-device.md)
+- [x] [为什么需要 init](../tutorial/system-basics/04-rootfs/05-init.md)
+- [x] [Shell 从哪里来](../tutorial/system-basics/04-rootfs/06-shell.md)
+- [x] [BusyBox 为什么这么小](../tutorial/system-basics/04-rootfs/07-busybox.md)
+- [x] [一个 C 程序运行需要什么](../tutorial/system-basics/04-rootfs/08-runtime.md)
+- [x] [`/proc`、`/sys`、`/dev` 为什么特殊](../tutorial/system-basics/04-rootfs/09-virtual-fs.md)
+- [x] [initramfs 是什么](../tutorial/system-basics/04-rootfs/10-initramfs.md)
+- [x] [从零制作一个最小根文件系统](../tutorial/system-basics/04-rootfs/11-minimal.md)
+- [x] [从最小系统走向 Buildroot](../tutorial/system-basics/04-rootfs/12-buildroot.md)
+
+动手检查：用同一内核分别从内存和虚拟磁盘启动，找到两次启动的第一个进程和根目录来源。
+
+**进展**：手工准备的系统只用于理解原理，板级项目沿用 [Buildroot](../tutorial/buildroot/)。
+
+### QEMU · 把整个系统串起来
+
+- [x] [保留根文件系统，只换内核](../tutorial/system-basics/05-labs/01-swap-kernel.md)
+- [x] [保留内核，只换根文件系统](../tutorial/system-basics/05-labs/02-swap-root.md)
+- [x] [让根设备指向一个不存在的分区](../tutorial/system-basics/05-labs/03-wrong-root.md)
+- [x] [文件明明存在，缺的是谁](../tutorial/system-basics/05-labs/04-loader.md)
+- [x] [让 init 在开机时启动应用](../tutorial/system-basics/05-labs/05-service.md)
+- [x] [从 U-Boot 启动自己做的根文件系统](../tutorial/system-basics/05-labs/06-boot.md)
+
+动手检查：给另一位读者保留正常和失败记录各一份，请他只改出错的条件恢复启动。
+
+**进展**：综合实验只计通用虚拟板结果，实际启动介质和外设留给后面的板级实验。
 
 ## 沿着日志看系统启动
 
@@ -325,7 +434,7 @@ outline: [2, 3]
 
 - [ ] 对照模型注入值和总线读取结果，指出自动测试直接读了什么
 - [ ] 区分驱动注册、应用拿到完整样本和控制逻辑回放三种检查
-- [ ] 复用第五篇的异常样本，核对退出码和最后一次有效决定
+- [ ] 复用[文件回放](#让应用处理真实输入)的异常样本，核对退出码和最后一次有效决定
 
 动手检查：分别标出哪一步使用文件、哪一步使用模型、哪一步必须在板端观察，不把回放结果记为实物亮灭。
 
