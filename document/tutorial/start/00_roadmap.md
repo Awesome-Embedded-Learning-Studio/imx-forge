@@ -75,6 +75,6 @@ uname -m
 
 从这里跟着学，咱们先在开发电脑上为板子编译 C 程序，再回头看这套系统怎样从源码构建。等到想让程序读到真实光照，就沿着设备文件找到内核驱动。已经在做项目的读者可以直接看[光照计](../project/light-meter/)，需要查某个部件时可以翻[教程目录](../)。
 
-如果开发电脑用 Windows，还没有 Linux 环境，可以用 [WSL2](../linux-basics/01-environment/ch01-wsl2.md) 在 Windows 里打开一个 Linux 终端。不熟悉命令行，先练[打开终端](../linux-basics/02-commandline/ch06-shell.md)和[切换目录](../linux-basics/02-commandline/ch07-navigate.md)，能找到自己的工作目录就回到这里。
+如果您还没用过 Linux，接下来请读[第一卷：准备 Linux 环境](../linux-basics/00-course/02-ubuntu-setup.md)。在电脑上练过文件操作、权限和编译之后，再用[同一份源码对比两种架构](../linux-basics/00-course/22-arm-cross-compilation.md)。
 
-**下一篇：[安装交叉编译工具链](01_start_from_toolchain.md)。** 带着刚才记下的处理器架构，在开发电脑上编译一份 `hello`，用 `file hello` 检查它是不是给 ARM 运行的。
+**已经会在 Linux 上编译程序**，可以直接去[安装交叉编译工具链](01_start_from_toolchain.md)。带着刚才记下的处理器架构，在开发电脑上编译一份 `hello`，用 `file hello` 检查它是不是给 ARM 运行的。

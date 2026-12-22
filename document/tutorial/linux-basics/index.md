@@ -2,9 +2,9 @@
 title: Linux 基础
 ---
 
-# Ubuntu Linux 实用教程 —— 嵌入式开发预备营
+# Linux 基础与工具参考
 
-> 初学嵌入式 Linux，可以直接从[串口记录](../start/00_roadmap.md)开始。本卷供按需查阅，不用先学完。准备第一次编译时，先看[终端入门](02-commandline/ch06-shell.md)和[目录操作](02-commandline/ch07-navigate.md)，能找到工作目录就回到[交叉编译](../start/01_start_from_toolchain.md)。
+第一次用 Linux，请读[第一卷：从单片机开发者到 Linux 开发者](00-course/)。从打开终端到准备 ARM 程序，24 章都可以在电脑上学。下面保留按工具分类的旧版文章，章节号与第一卷各自独立。
 
 ---
 
@@ -106,7 +106,9 @@ title: Linux 基础
 
 ---
 
-## 下一步
+## 综合实战与后续阅读
+
+旧版[第 36 章：从源码包到开发板运行程序](08-practical/ch36-practical-chain.md)涉及开发板和网络传输。手边只有电脑时，可以改做[第一卷的交付练习](00-course/24-arm-linux-delivery.md)。
 
 完成全部 35 章后，你将具备以下能力：
 

@@ -64,7 +64,7 @@ watch(visible, entries => {
       <div>
         <div class="kicker">i.MX6ULL　/　嵌入式 Linux</div>
         <h1>教材目录与编写进度</h1>
-        <p>第一次学 Linux？从<a :href="withBase('/tutorial/start/00_roadmap')">一段串口记录</a>开始。只想写应用，可以从第一个 C 程序接着读应用篇。</p>
+        <p>第一次学 Linux？先读<a :href="withBase('/tutorial/linux-basics/00-course/')">第一卷的 24 章电脑练习</a>。下方单独统计 i.MX6ULL 实验课，从<a :href="withBase('/tutorial/start/00_roadmap')">一段串口记录</a>开始。</p>
         <nav class="links" aria-label="编写资料">
           <a :href="withBase('/todo/imx-forge-教程目录')">小节清单</a>
           <a :href="withBase('/todo/curriculum')">课程规划</a>

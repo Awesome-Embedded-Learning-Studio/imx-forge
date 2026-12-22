@@ -4,7 +4,7 @@ title: 教程
 
 <PageHeader title="教程目录" description="按手头的问题查资料。各个分区不需要从头读到尾。" />
 
-会用 C 写单片机程序，第一次接触 Linux？从[一段串口记录](start/00_roadmap.md)开始。没有板子也能做第一道练习。已经在做项目，可以直接看[光照计](project/light-meter/)的硬件要求和示例。
+会用 C 写单片机程序，第一次接触 Linux？从[第一卷：从单片机开发者到 Linux 开发者](linux-basics/00-course/)开始。只有电脑也能跟着练。已经会用 Linux，想直接试板子，可以从[一段串口记录](start/00_roadmap.md)开始。
 
 下方按专题列出现有文章。想按学习顺序选课，或只看暂时不需要开发板的章节，请看[教材目录与编写进度](../todo/catalog.md)。
 
@@ -25,7 +25,7 @@ title: 教程
 
 | 你的状态 | 直接去 |
 | --- | --- |
-| 会写 C，还没用过 Linux 终端 | [终端入门](linux-basics/02-commandline/ch06-shell.md)和[切换目录](linux-basics/02-commandline/ch07-navigate.md) |
+| 会写 C，还没用过 Linux 终端 | [准备 Ubuntu 环境](linux-basics/00-course/02-ubuntu-setup.md)和[第一次打开终端](linux-basics/00-course/03-terminal-basics.md) |
 | 已经能登录，想编一个给板子运行的程序 | [安装交叉编译工具链](start/01_start_from_toolchain.md) |
 | 会写单片机程序，想弄清楚谁调用了我的 main | [嵌入式 Linux 系统基础](system-basics/) |
 | 想从源码做出一个能开机的镜像 | [快速开始](../QUICK_START.md) |
@@ -52,6 +52,7 @@ title: 教程
 需要找文件、查权限或传程序时再翻对应的章节。能完成眼前的操作就可以回到原来的实验。
 
 <ChapterNav variant="sub">
+  <ChapterLink href="linux-basics/00-course/">第一卷：从单片机开发者到 Linux 开发者</ChapterLink>
   <ChapterLink href="linux-basics/">Linux 基础：按任务查命令</ChapterLink>
   <ChapterLink href="start/06_docker_basics">Docker 教程 —— ARM GNU Toolchain 15.2 一条命令起环境</ChapterLink>
   <ChapterLink href="workflow/">开发环境配置 —— WSL2 / Remote-SSH / 串口 / clangd / 传文件</ChapterLink>

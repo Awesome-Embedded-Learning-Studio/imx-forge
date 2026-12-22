@@ -41,6 +41,7 @@ export default defineProject({
           {
             title: '环境与基础',
             links: [
+              { text: '第一卷：从单片机到 Linux', link: '/tutorial/linux-basics/00-course/' },
               { text: '按需补习 Linux 命令', link: '/tutorial/linux-basics/' },
               { text: 'Docker 教程', link: '/tutorial/start/06_docker_basics' },
               { text: '开发环境配置', link: '/tutorial/workflow/' },
@@ -137,6 +138,8 @@ export default defineProject({
     // tutorial 卷已移除:整个教程区改由 sections 按学习分区注册（见下）。
     // 其余顶端目录仍是「一目录一卷」的自动扫描。
     volumes: [
+      // 第一卷按章节顺读，末章不自动翻回旧版的环境安装教程。
+      { name: 'linux-course', srcDir: 'tutorial/linux-basics/00-course', urlPrefix: '/tutorial/linux-basics/00-course' },
       { name: 'architecture', srcDir: 'engineering/architecture', urlPrefix: '/engineering/architecture' },
       { name: 'ci', srcDir: 'engineering/ci', urlPrefix: '/engineering/ci' },
       { name: 'scripts', srcDir: 'engineering/scripts', urlPrefix: '/engineering/scripts' },

@@ -6,6 +6,7 @@ import { mermaidPrerender } from '../plugins/mermaid-prerender'
 import { articleCodeThemes } from './article-code-theme'
 import { getBuildInfo } from './build-info'
 import type { ProjectConfig } from './schema'
+import { cp } from 'node:fs/promises'
 import { resolve } from 'path'
 import { fileURLToPath } from 'node:url'
 
@@ -159,6 +160,11 @@ export default defineConfig({
   // 所有 HTML 写完后,起 headless Chrome 把 ```mermaid 预渲染成 SVG 内联(首屏即有图)。
   // 没 Chrome / puppeteer 时打 warning 跳过,客户端照常渲染;MERMAID_PRERENDER=0 可关。
   async buildEnd(siteConfig) {
+    // 保留教材中的相对路径，让本地 Markdown 预览和发布站点共用一份插图。
+    const courseAssets = 'tutorial/linux-basics/00-course/assets'
+    await cp(resolve(siteConfig.srcDir, courseAssets), resolve(siteConfig.outDir, courseAssets), {
+      recursive: true,
+    })
     if (projectConfig.plugins.mermaid) await mermaidPrerender(siteConfig)
   },
 
